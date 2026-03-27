@@ -1,0 +1,23 @@
+{
+  "candidateName": "Diana Santos",
+  "role": "AI Automation Engineer",
+  "experience": "10 years",
+  "location": "Copenhagen, Denmark",
+  "topSkills": [
+    "Python",
+    "PyTorch",
+    "Computer Vision",
+    "Docker",
+    "Microservices"
+  ],
+  "languages": [
+    "Catalan (Native)",
+    "Chinese (Mandarin) (Intermediate)",
+    "Hindi (Native)",
+    "German (Intermediate)"
+  ],
+  "education": "PhD in Computer Science — National University of Singapore (NUS) — 2014",
+  "certifications": [],
+  "cvId": "CV_28_Diana_Santos",
+  "fileName": "CV_28_Diana_Santos.pdf"
+}

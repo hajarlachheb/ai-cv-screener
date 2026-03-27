@@ -1,0 +1,23 @@
+{
+  "candidateName": "Julia Novak",
+  "role": "Cloud Architect",
+  "experience": "8 years",
+  "location": "Amsterdam, Netherlands",
+  "topSkills": [
+    "Java",
+    "TypeScript",
+    "Django",
+    "TensorFlow",
+    "Computer Vision"
+  ],
+  "languages": [
+    "Arabic (Native)",
+    "French (Fluent)"
+  ],
+  "education": "Master of Business Administration (MBA) — Massachusetts Institute of Technology (MIT) — 2020",
+  "certifications": [
+    "Project Management Professional (PMP) Certification"
+  ],
+  "cvId": "CV_26_Julia_Novak",
+  "fileName": "CV_26_Julia_Novak.pdf"
+}

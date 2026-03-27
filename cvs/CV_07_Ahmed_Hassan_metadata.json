@@ -1,0 +1,21 @@
+{
+  "candidateName": "Ahmed Hassan",
+  "role": "Full Stack Developer",
+  "experience": "4 years",
+  "location": "London, UK",
+  "topSkills": [
+    "React",
+    "Go",
+    "Deep Learning",
+    "Computer Vision",
+    "ChromaDB"
+  ],
+  "languages": [
+    "English (Native)",
+    "Danish (Fluent)"
+  ],
+  "education": "Bachelor of Science in Software Engineering — University of Toronto — 2014",
+  "certifications": [],
+  "cvId": "CV_07_Ahmed_Hassan",
+  "fileName": "CV_07_Ahmed_Hassan.pdf"
+}

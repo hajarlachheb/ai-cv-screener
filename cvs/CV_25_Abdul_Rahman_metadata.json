@@ -1,0 +1,22 @@
+{
+  "candidateName": "Abdul Rahman",
+  "role": "Product Manager",
+  "experience": "12 years",
+  "location": "Amsterdam, Netherlands",
+  "topSkills": [
+    "TypeScript",
+    "Node.js",
+    "React",
+    "Deep Learning",
+    "Prompt Engineering"
+  ],
+  "languages": [
+    "Arabic (Native)",
+    "Hindi (Native)",
+    "English (Fluent / Professional Working Proficiency)"
+  ],
+  "education": "PhD in Artificial Intelligence — Sorbonne University — 2016",
+  "certifications": [],
+  "cvId": "CV_25_Abdul_Rahman",
+  "fileName": "CV_25_Abdul_Rahman.pdf"
+}

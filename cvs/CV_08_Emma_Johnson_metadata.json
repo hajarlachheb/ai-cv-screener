@@ -1,0 +1,21 @@
+{
+  "candidateName": "Emma Johnson",
+  "role": "AI Engineer",
+  "experience": "2 years",
+  "location": "Zurich, Switzerland",
+  "topSkills": [
+    "Machine Learning",
+    "Hugging Face",
+    "Scikit-learn",
+    "FastAPI",
+    "Kubernetes"
+  ],
+  "languages": [
+    "German (Intermediate)",
+    "Spanish (Native)"
+  ],
+  "education": "BSc Software Engineering — UPC Barcelona — 2018",
+  "certifications": [],
+  "cvId": "CV_08_Emma_Johnson",
+  "fileName": "CV_08_Emma_Johnson.pdf"
+}

@@ -1,0 +1,23 @@
+{
+  "candidateName": "Lucas Mueller",
+  "role": "Data Engineer",
+  "experience": "9 years",
+  "location": "Mumbai, India",
+  "topSkills": [
+    "Kubernetes",
+    "PyTorch",
+    "Go",
+    "TypeScript",
+    "Natural Language Processing (NLP)"
+  ],
+  "languages": [
+    "Japanese (Basic)",
+    "Spanish (Native)",
+    "Arabic (Native)",
+    "Swedish (Native)"
+  ],
+  "education": "Doctor of Philosophy (PhD) in Computer Science — IMPERIAL COLLEGE LONDON — 2015",
+  "certifications": [],
+  "cvId": "CV_09_Lucas_Mueller",
+  "fileName": "CV_09_Lucas_Mueller.pdf"
+}

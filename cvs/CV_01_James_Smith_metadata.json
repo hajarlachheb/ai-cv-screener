@@ -1,0 +1,24 @@
+{
+  "candidateName": "James Smith",
+  "role": "Software Engineer",
+  "experience": "11 years",
+  "location": "Toronto, Canada",
+  "topSkills": [
+    "Python",
+    "Go",
+    "GCP",
+    "CI/CD",
+    "Deep Learning"
+  ],
+  "languages": [
+    "Dutch (Fluent)",
+    "French (Intermediate)",
+    "Chinese - Mandarin (Intermediate)"
+  ],
+  "education": "Master of Science (MSc) in Machine Learning — University of Amsterdam — 2011",
+  "certifications": [
+    "Certified Scrum Master"
+  ],
+  "cvId": "CV_01_James_Smith",
+  "fileName": "CV_01_James_Smith.pdf"
+}

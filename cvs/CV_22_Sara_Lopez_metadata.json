@@ -1,0 +1,21 @@
+{
+  "candidateName": "Sara Lopez",
+  "role": "Full Stack Developer",
+  "experience": "5 years",
+  "location": "Stockholm, Sweden",
+  "topSkills": [
+    "Deep Learning",
+    "C++",
+    "Angular",
+    "FastAPI",
+    "TensorFlow"
+  ],
+  "languages": [
+    "Chinese (Mandarin) (Intermediate)",
+    "English (Native)"
+  ],
+  "education": "Master of Science (MSc) in Data Science — National University of Singapore (NUS) — 2014",
+  "certifications": [],
+  "cvId": "CV_22_Sara_Lopez",
+  "fileName": "CV_22_Sara_Lopez.pdf"
+}

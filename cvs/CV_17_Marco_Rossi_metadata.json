@@ -1,0 +1,25 @@
+{
+  "candidateName": "Marco Rossi",
+  "role": "Data Scientist",
+  "experience": "10 years",
+  "location": "London, UK",
+  "topSkills": [
+    "Prompt Engineering",
+    "CI/CD",
+    "TypeScript",
+    "Tableau",
+    "Pandas"
+  ],
+  "languages": [
+    "English (Fluent)",
+    "Chinese (Mandarin) (Intermediate)",
+    "Portuguese (Fluent)",
+    "Italian (Intermediate)"
+  ],
+  "education": "PhD in Computer Science — IIT Bombay — 2014",
+  "certifications": [
+    "Databricks Certified Data Engineer"
+  ],
+  "cvId": "CV_17_Marco_Rossi",
+  "fileName": "CV_17_Marco_Rossi.pdf"
+}

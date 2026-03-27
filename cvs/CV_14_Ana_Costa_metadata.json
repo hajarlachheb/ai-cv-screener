@@ -1,0 +1,22 @@
+{
+  "candidateName": "Ana Costa",
+  "role": "NLP Engineer",
+  "experience": "13 years",
+  "location": "Mumbai, India",
+  "topSkills": [
+    "PyTorch",
+    "Kubernetes",
+    "Rust",
+    "Terraform",
+    "Go"
+  ],
+  "languages": [
+    "Korean (Basic)",
+    "Danish (Fluent)",
+    "German (Intermediate)"
+  ],
+  "education": "Bachelor of Science in Software Engineering — University of Barcelona (UB) — 2017",
+  "certifications": [],
+  "cvId": "CV_14_Ana_Costa",
+  "fileName": "CV_14_Ana_Costa.pdf"
+}

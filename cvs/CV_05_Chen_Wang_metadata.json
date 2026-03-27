@@ -1,0 +1,23 @@
+{
+  "candidateName": "Chen Wang",
+  "role": "Frontend Developer",
+  "experience": "3 years",
+  "location": "Milan, Italy",
+  "topSkills": [
+    "TypeScript",
+    "PyTorch",
+    "TensorFlow",
+    "Deep Learning",
+    "Kubernetes"
+  ],
+  "languages": [
+    "English (Native)",
+    "German (Fluent)"
+  ],
+  "education": "PhD Artificial Intelligence — University of Toronto — 2018",
+  "certifications": [
+    "AWS Certified Solutions Architect"
+  ],
+  "cvId": "CV_05_Chen_Wang",
+  "fileName": "CV_05_Chen_Wang.pdf"
+}

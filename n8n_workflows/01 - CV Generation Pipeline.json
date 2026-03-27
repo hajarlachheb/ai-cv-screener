@@ -1,0 +1,362 @@
+{
+  "name": "01 - CV Generation Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1111-4000-a000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const firstNames = ['James','Maria','Alex','Sofia','Chen','Priya','Ahmed','Emma','Lucas','Yuki','Omar','Lisa','David','Ana','Raj','Nina','Marco','Fatima','John','Clara','Wei','Sara','Tom','Lena','Abdul','Julia','Hugo','Diana','Erik','Mia'];\nconst lastNames = ['Smith','Garcia','Kim','Petrov','Wang','Sharma','Hassan','Johnson','Mueller','Tanaka','Okonkwo','Anderson','Martinez','Costa','Patel','Svensson','Rossi','Al-Rashid','Brown','Fischer','Li','Lopez','Wilson','Berg','Rahman','Novak','Dubois','Santos','Johansson','Weber'];\nconst roles = ['Software Engineer','Data Scientist','ML Engineer','DevOps Engineer','Frontend Developer','Backend Developer','Full Stack Developer','AI Engineer','Data Engineer','Product Manager','Cloud Architect','QA Engineer','AI Automation Engineer','NLP Engineer','Mobile Developer'];\nconst companies = ['Google','Meta','Amazon','Microsoft','Apple','Spotify','Shopify','Stripe','Airbnb','N26','Revolut','BMW','Siemens','Salesforce','Databricks'];\nconst universities = ['MIT','Stanford University','UPC Barcelona','ETH Zurich','University of Oxford','University of Cambridge','TU Munich','Imperial College London','Sorbonne University','KTH Stockholm','TU Delft','University of Copenhagen','IIT Bombay','University of Toronto','Politecnico di Milano','EPFL','University of Amsterdam','NUS Singapore','University of Barcelona (UB)','UAB Barcelona'];\nconst degrees = ['BSc Computer Science','BSc Software Engineering','BSc Data Science','MSc Computer Science','MSc Data Science','MSc Artificial Intelligence','MSc Machine Learning','MSc Software Engineering','MSc Business Analytics','MBA','PhD Computer Science','PhD Artificial Intelligence'];\nconst skillsPool = ['Python','JavaScript','TypeScript','Java','C++','Go','Rust','SQL','PostgreSQL','MongoDB','React','Angular','Vue.js','Node.js','Django','Flask','FastAPI','Docker','Kubernetes','AWS','GCP','Azure','Terraform','Git','CI/CD','TensorFlow','PyTorch','Scikit-learn','Pandas','Machine Learning','Deep Learning','NLP','Computer Vision','REST APIs','GraphQL','Microservices','Linux','n8n','LangChain','OpenAI API','Hugging Face','RAG Pipelines','Prompt Engineering','Vector Databases','ChromaDB','Apache Kafka','Power BI','Tableau','Figma'];\nconst languages = [['English','Native'],['English','Fluent'],['Spanish','Native'],['Spanish','Fluent'],['French','Fluent'],['French','Intermediate'],['German','Fluent'],['German','Intermediate'],['Catalan','Native'],['Portuguese','Fluent'],['Italian','Intermediate'],['Chinese (Mandarin)','Intermediate'],['Arabic','Native'],['Dutch','Fluent'],['Swedish','Native'],['Danish','Fluent'],['Hindi','Native'],['Japanese','Basic'],['Korean','Basic']];\nconst certifications = ['AWS Certified Solutions Architect','Google Cloud Professional Data Engineer','Azure AI Engineer Associate','Certified Kubernetes Administrator','Certified Scrum Master','TensorFlow Developer Certificate','PMP Certification','Databricks Certified Data Engineer'];\n\nconst results = [];\nfor (let i = 0; i < 30; i++) {\n  const name = `${firstNames[i]} ${lastNames[i]}`;\n  const role = roles[i % roles.length];\n  const yearsExp = 2 + Math.floor(Math.random() * 13);\n  const numSkills = 6 + Math.floor(Math.random() * 8);\n  const shuffled = [...skillsPool].sort(() => 0.5 - Math.random());\n  const skills = shuffled.slice(0, numSkills);\n  const numLangs = 2 + Math.floor(Math.random() * 3);\n  const langs = [...languages].sort(() => 0.5 - Math.random()).slice(0, numLangs);\n  const numJobs = 2 + Math.floor(Math.random() * 3);\n  const jobs = [];\n  let year = 2024;\n  for (let j = 0; j < numJobs; j++) {\n    const dur = 1 + Math.floor(Math.random() * 4);\n    jobs.push({ title: j === 0 ? role : roles[Math.floor(Math.random() * roles.length)], company: companies[Math.floor(Math.random() * companies.length)], period: `${year - dur} - ${j === 0 ? 'Present' : year}` });\n    year -= dur;\n  }\n  const uni = universities[Math.floor(Math.random() * universities.length)];\n  const degree = degrees[Math.floor(Math.random() * degrees.length)];\n  const hasCerts = Math.random() > 0.4;\n  const certs = hasCerts ? [...certifications].sort(() => 0.5 - Math.random()).slice(0, 1 + Math.floor(Math.random() * 2)) : [];\n  const city = ['Barcelona','Berlin','London','Paris','Amsterdam','Stockholm','Copenhagen','New York','Toronto','Mumbai','Zurich','Milan','Lisbon','Brussels'][Math.floor(Math.random() * 14)];\n  const countryMap = {'Barcelona':'Spain','Berlin':'Germany','London':'UK','Paris':'France','Amsterdam':'Netherlands','Stockholm':'Sweden','Copenhagen':'Denmark','New York':'USA','Toronto':'Canada','Mumbai':'India','Zurich':'Switzerland','Milan':'Italy','Lisbon':'Portugal','Brussels':'Belgium'};\n  results.push({ json: { id: i + 1, name, email: `${firstNames[i].toLowerCase()}.${lastNames[i].toLowerCase()}@email.com`, phone: `+${30 + Math.floor(Math.random() * 60)} ${Math.floor(Math.random() * 900 + 100)} ${Math.floor(Math.random() * 900 + 100)} ${Math.floor(Math.random() * 9000 + 1000)}`, city, country: countryMap[city], role, years_exp: yearsExp, skills: skills.join(', '), experience: jobs, university: uni, degree, grad_year: year, languages: langs.map(l => `${l[0]} (${l[1]})`).join(', '), certifications: certs.join(', '), linkedin: `linkedin.com/in/${firstNames[i].toLowerCase()}-${lastNames[i].toLowerCase()}-${100 + i}` } });\n}\nreturn results;"
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000002",
+      "name": "Generate 30 CV Data Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000003",
+      "name": "Loop Over Each CV",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a complete, professional CV/resume for this candidate. Output ONLY the CV text, formatted with clear sections. Do NOT add any preamble.\n\nCANDIDATE DATA:\n- Name: {{ $json.name }}\n- Email: {{ $json.email }}\n- Phone: {{ $json.phone }}\n- Location: {{ $json.city }}, {{ $json.country }}\n- LinkedIn: {{ $json.linkedin }}\n- Current Role: {{ $json.role }}\n- Years of Experience: {{ $json.years_exp }}\n- Skills: {{ $json.skills }}\n- University: {{ $json.university }}\n- Degree: {{ $json.degree }}\n- Graduation Year: {{ $json.grad_year }}\n- Languages: {{ $json.languages }}\n- Certifications: {{ $json.certifications }}\n- Work History: {{ JSON.stringify($json.experience) }}\n\nGenerate a realistic, detailed CV with:\n1. Full name and contact info header\n2. Professional Summary (2-3 sentences)\n3. Work Experience with 3-4 bullet points per role\n4. Education section\n5. Skills section (Technical & Soft)\n6. Languages\n7. Certifications (if any)\n\nMake it look like a real CV with specific achievements and metrics."
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000004",
+      "name": "AI Generate CV Text",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "merge-cv-and-photo",
+      "name": "Merge CV and Photo",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        896,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nlet cvText = item.json.text || item.json.output || '';\nconst d = $('Loop Over Each CV').first().json;\nconst name = d.name || 'Candidate';\nconst id = d.id || 0;\nconst initials = name.split(' ').map(n => n[0]).join('');\n\n// Strip DeepSeek thinking tags\ncvText = cvText.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n\n// --- Detect photo binary (use original key & fileName, no copy) ---\nlet photoFileName = '';\nconst binObj = item.binary || {};\nfor (const k of Object.keys(binObj)) {\n  const b = binObj[k];\n  if (b && (b.mimeType || '').startsWith('image/')) {\n    photoFileName = b.fileName || 'image.png';\n    break;\n  }\n}\nif (!photoFileName) {\n  try {\n    const ib = $('Generate an image').first().binary || {};\n    for (const k of Object.keys(ib)) {\n      if (ib[k]) { photoFileName = ib[k].fileName || 'image.png'; break; }\n    }\n  } catch(e) {}\n}\nconst hasPhoto = !!photoFileName;\n\n// --- Markdown helpers ---\nfunction inline(s) {\n  return s\n    .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')\n    .replace(/\\*(.+?)\\*/g, '<em>$1</em>')\n    .replace(/__(.+?)__/g, '<strong>$1</strong>')\n    .replace(/_(.+?)_/g, '<em>$1</em>');\n}\n\nfunction isHeadingLine(t) {\n  if (/^#{1,3}\\s+/.test(t)) return true;\n  if (/^\\*\\*[^*]{3,}\\*\\*\\s*$/.test(t)) return true;\n  return false;\n}\n\nfunction headingText(t) {\n  return t.replace(/^#{1,3}\\s+/, '').replace(/^\\*\\*/, '').replace(/\\*\\*\\s*$/, '').trim();\n}\n\nfunction isWorkExpHeading(t) {\n  return /work\\s*experience/i.test(t);\n}\n\nfunction isSectionHeading(t) {\n  const h = headingText(t).toLowerCase();\n  const keywords = ['summary','experience','education','skills','languages','certifications',\n    'projects','technical','achievements','interests','references','profile','objective','training'];\n  return keywords.some(k => h.includes(k));\n}\n\n// --- Strip contact header (first lines containing email/phone/linkedin) ---\nconst allLines = cvText.split('\\n');\nlet contentStart = 0;\nfor (let i = 0; i < Math.min(allLines.length, 20); i++) {\n  const t = allLines[i].trim();\n  if (!t || t === '---' || t === '***') { continue; }\n  if (t.includes(d.email || '___') || t.includes(d.phone || '___') || t.includes('linkedin.com')) {\n    contentStart = i + 1;\n  }\n  if (t === name || t === '# ' + name || t === '**' + name + '**') {\n    contentStart = i + 1;\n  }\n}\nwhile (contentStart < allLines.length) {\n  const t = allLines[contentStart].trim();\n  if (t === '' || t === '---' || t === '***') { contentStart++; } else { break; }\n}\nconst contentLines = allLines.slice(contentStart);\n\n// --- Find Work Experience section and extract bullets ---\nlet workStart = -1, workEnd = contentLines.length;\nfor (let i = 0; i < contentLines.length; i++) {\n  const t = contentLines[i].trim();\n  if (isHeadingLine(t) && isWorkExpHeading(t)) {\n    workStart = i + 1;\n    continue;\n  }\n  if (workStart >= 0 && i > workStart && isHeadingLine(t) && isSectionHeading(t)) {\n    workEnd = i;\n    break;\n  }\n}\n\nfunction extractJobBullets(lines) {\n  const jobs = [];\n  let current = null;\n  for (const line of lines) {\n    const t = line.trim();\n    if (!t) continue;\n    if (/^###\\s+/.test(t) || (/^\\*\\*/.test(t) && !/^[\\*\\-]\\s+/.test(t))) {\n      if (current) jobs.push(current);\n      current = { label: headingText(t), bullets: [] };\n      continue;\n    }\n    if (/^[\\*\\-]\\s+/.test(t) && current) {\n      current.bullets.push(t.replace(/^[\\*\\-]\\s+/, ''));\n    } else if (current && !current.sub && t.length > 2) {\n      current.sub = t.replace(/\\*\\*/g, '').trim();\n    }\n  }\n  if (current) jobs.push(current);\n  return jobs;\n}\n\nconst workExpLines = workStart >= 0 ? contentLines.slice(workStart, workEnd) : [];\nconst llmJobs = extractJobBullets(workExpLines);\n\n// --- Build work experience from structured data + LLM bullets ---\nconst experience = Array.isArray(d.experience) ? d.experience : [];\nlet workExpHtml = '';\nfor (let j = 0; j < experience.length; j++) {\n  const job = experience[j];\n  workExpHtml += '<div class=\"job\">';\n  workExpHtml += '<div class=\"job-head\"><span class=\"job-title\">' + (job.title || '') + '</span><span class=\"job-period\">' + (job.period || '') + '</span></div>';\n  workExpHtml += '<div class=\"job-company\">' + (job.company || '') + '</div>';\n  const matched = llmJobs[j];\n  if (matched && matched.bullets.length > 0) {\n    workExpHtml += '<ul>';\n    for (const b of matched.bullets) workExpHtml += '<li>' + inline(b) + '</li>';\n    workExpHtml += '</ul>';\n  }\n  workExpHtml += '</div>';\n}\n\n// --- Build main body from non-work-experience content ---\nconst bodyLines = workStart >= 0\n  ? contentLines.slice(0, workStart > 0 ? workStart - 1 : 0).concat(contentLines.slice(workEnd))\n  : contentLines;\n\nfunction md2html(lines) {\n  const out = [];\n  let inUl = false;\n  for (const line of lines) {\n    const t = line.trim();\n    if (t === '' || t === '---' || t === '***' || t === '___') {\n      if (inUl) { out.push('</ul>'); inUl = false; }\n      continue;\n    }\n    if (/^[\\*\\-]\\s+/.test(t)) {\n      if (!inUl) { out.push('<ul>'); inUl = true; }\n      out.push('<li>' + inline(t.replace(/^[\\*\\-]\\s+/, '')) + '</li>');\n      continue;\n    }\n    if (inUl) { out.push('</ul>'); inUl = false; }\n    if (/^###\\s+/.test(t)) { out.push('<h3>' + inline(t.replace(/^###\\s+/, '')) + '</h3>'); continue; }\n    if (/^##\\s+/.test(t)) { out.push('<h2>' + inline(t.replace(/^##\\s+/, '')) + '</h2>'); continue; }\n    if (/^#\\s+/.test(t)) { continue; }\n    if (/^\\*\\*[^*]{3,}\\*\\*\\s*$/.test(t)) { out.push('<h2>' + t.replace(/\\*\\*/g, '') + '</h2>'); continue; }\n    out.push('<p>' + inline(t) + '</p>');\n  }\n  if (inUl) out.push('</ul>');\n  return out.join('\\n');\n}\n\nlet mainBody = md2html(bodyLines);\n\n// Fallback: if main body is empty, convert the entire LLM text\nif (mainBody.replace(/<[^>]+>/g, '').trim().length < 30) {\n  mainBody = md2html(contentLines);\n}\n\n// --- Sidebar ---\nconst skills = (d.skills || '').split(',').map(s => s.trim()).filter(Boolean);\nconst langs = (d.languages || '').split(',').map(s => s.trim()).filter(Boolean);\nconst certs = (d.certifications || '').split(',').map(s => s.trim()).filter(Boolean);\n\nconst photoHtml = hasPhoto\n  ? '<img src=\"' + photoFileName + '\" class=\"photo\"/>'\n  : '<div class=\"photo-placeholder\">' + initials + '</div>';\n\nconst skillsHtml = skills.map(s => '<span class=\"tag\">' + s + '</span>').join('\\n');\nconst langsHtml = langs.map(l => '<li>' + l + '</li>').join('\\n');\nconst certsHtml = certs.length > 0\n  ? '<div class=\"sb-section\"><h3>Certifications</h3><ul>' + certs.map(c => '<li>' + c + '</li>').join('') + '</ul></div>'\n  : '';\n\nconst html = `<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\">\n<link href=\"https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap\" rel=\"stylesheet\">\n<style>\n@page { size: A4; margin: 0; }\n* { margin: 0; padding: 0; box-sizing: border-box; }\nhtml, body { height: 297mm; overflow: hidden; }\nbody { font-family: 'Open Sans', sans-serif; color: #2d2d2d; font-size: 8.5pt; line-height: 1.4; }\n.wrap { display: flex; height: 297mm; overflow: hidden; }\n\n.side { width: 190px; background: #1b2a4a; color: #d0d8e8; padding: 22px 14px; flex-shrink: 0; overflow: hidden; }\n.photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #5b9bff; display: block; margin: 0 auto 12px; background: #263a5e; }\n.photo-placeholder { width: 100px; height: 100px; border-radius: 50%; background: #5b9bff; color: #fff; font-size: 26pt; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-family: 'Raleway', sans-serif; }\n.side h3 { font-family: 'Raleway', sans-serif; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 2px; color: #5b9bff; border-bottom: 1px solid #2e3f62; padding-bottom: 3px; margin-top: 12px; margin-bottom: 5px; }\n.side p { font-size: 7.5pt; line-height: 1.4; color: #b8c4da; margin: 1px 0; word-break: break-word; }\n.side a { color: #7db8ff; text-decoration: none; font-size: 7pt; word-break: break-all; }\n.side ul { list-style: none; padding: 0; }\n.side li { padding: 1px 0; font-size: 7.5pt; color: #b8c4da; }\n.side li::before { content: '\\\\25b8  '; color: #5b9bff; font-size: 6.5pt; }\n.tag { display: inline-block; background: #263a5e; color: #c0cce0; padding: 1px 6px; border-radius: 3px; font-size: 7pt; margin: 1px; line-height: 1.5; }\n\n.main { flex: 1; padding: 22px 24px 16px 20px; min-width: 0; overflow: hidden; }\n.topname { font-family: 'Raleway', sans-serif; font-size: 18pt; font-weight: 700; color: #1b2a4a; letter-spacing: 0.5px; }\n.jobtitle { font-size: 9pt; color: #5b8abf; font-weight: 600; margin-bottom: 8px; }\n.main h2 { font-family: 'Raleway', sans-serif; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 2px; color: #1b2a4a; border-left: 3px solid #5b9bff; padding-left: 7px; margin-top: 10px; margin-bottom: 4px; }\n.main h3 { font-size: 8pt; color: #1b2a4a; margin-top: 4px; margin-bottom: 1px; font-weight: 600; }\n.main p { margin: 1px 0; font-size: 8pt; line-height: 1.4; }\n.main ul { padding-left: 14px; margin: 2px 0 3px 0; }\n.main li { font-size: 8pt; margin-bottom: 1px; line-height: 1.35; }\n.main strong { color: #1b2a4a; }\n\n.job { margin-bottom: 7px; }\n.job-head { display: flex; justify-content: space-between; align-items: baseline; }\n.job-title { font-weight: 700; font-size: 8.5pt; color: #1b2a4a; }\n.job-period { font-size: 7.5pt; color: #6a8bb5; font-style: italic; white-space: nowrap; margin-left: 6px; }\n.job-company { font-size: 8pt; color: #5b8abf; font-weight: 600; margin-bottom: 1px; }\n.job ul { padding-left: 14px; margin: 1px 0 0 0; }\n.job li { font-size: 8pt; line-height: 1.35; margin-bottom: 0.5px; }\n</style>\n</head><body>\n<div class=\"wrap\">\n<div class=\"side\">\n${photoHtml}\n<h3>Contact</h3>\n<p>${d.email || ''}</p>\n<p>${d.phone || ''}</p>\n<p>${d.city || ''}, ${d.country || ''}</p>\n<a href=\"https://${d.linkedin || ''}\">${d.linkedin || ''}</a>\n<h3>Skills</h3>\n<div>${skillsHtml}</div>\n<h3>Languages</h3>\n<ul>${langsHtml}</ul>\n${certsHtml}\n</div>\n<div class=\"main\">\n<div class=\"topname\">${name}</div>\n<div class=\"jobtitle\">${d.role || ''} &middot; ${d.years_exp || ''} yrs experience</div>\n${mainBody}\n${experience.length > 0 ? '<h2>Work Experience</h2>\\n' + workExpHtml : ''}\n</div>\n</div>\n</body></html>`;\n\nconst pdfFilename = 'CV_' + String(id).padStart(2, '0') + '_' + name.replace(/\\s+/g, '_') + '.pdf';\n\n// Pass binary through as-is (preserves n8n internal references)\nreturn [{ json: { html, pdfFilename, name, id }, binary: item.binary || {} }];"
+      },
+      "id": "format-html-with-profile-photo",
+      "name": "Format HTML + Profile Photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst html = item.json.html;\nconst pdfFilename = item.json.pdfFilename;\nconst htmlBuffer = Buffer.from(html, 'utf-8');\n\nconst result = {\n  json: { pdfFilename, name: item.json.name, id: item.json.id },\n  binary: {\n    file: {\n      data: htmlBuffer.toString('base64'),\n      mimeType: 'text/html',\n      fileName: 'index.html'\n    }\n  }\n};\n\n// Pass through all image binaries from input (preserves n8n internal references)\nconst ib = item.binary || {};\nfor (const k of Object.keys(ib)) {\n  if (k !== 'file') {\n    result.binary[k] = ib[k];\n  }\n}\n\n// Fallback: if no image binary found, provide dummy so Gotenberg form doesn't error\nconst hasImg = Object.keys(result.binary).some(k => k !== 'file');\nif (!hasImg) {\n  result.binary.data = {\n    data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',\n    mimeType: 'image/png',\n    fileName: 'image.png',\n    fileExtension: 'png'\n  };\n}\n\nreturn [result];"
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000010",
+      "name": "Prepare HTML Binary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "file"
+            },
+            {
+              "name": "paperWidth",
+              "value": "8.27"
+            },
+            {
+              "name": "paperHeight",
+              "value": "11.7"
+            },
+            {
+              "name": "marginTop",
+              "value": "0"
+            },
+            {
+              "name": "marginBottom",
+              "value": "0"
+            },
+            {
+              "name": "marginLeft",
+              "value": "0"
+            },
+            {
+              "name": "marginRight",
+              "value": "0"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000007",
+      "name": "Gotenberg HTML to PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/cvs/{{ $('Prepare HTML Binary').first().json.pdfFilename }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4000-a000-000000000009",
+      "name": "Save PDF to Disk",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "==Professional corporate headshot of a person whose name is {{ $('Loop Over Each CV').first().json.name }}. If the name is typically female, depict a woman; if typically male, depict a man. Match the likely ethnic appearance suggested by the name. Single person, front-facing, neutral expression, soft studio lighting, plain light gray background, sharp focus, shoulders and up, business attire, photorealistic, high resolution, suitable for a resume — no text, no watermark, no logo.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        304
+      ],
+      "id": "8fbe43f0-ba81-409c-94c8-c59baa4b6824",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        496
+      ],
+      "id": "fff68b53-0bff-4a32-aece-f2b0be54f618",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Generate 30 CV Data Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 30 CV Data Records": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Each CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Each CV": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Generate CV Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Generate CV Text": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge CV and Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge CV and Photo": {
+      "main": [
+        [
+          {
+            "node": "Format HTML + Profile Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format HTML + Profile Photo": {
+      "main": [
+        [
+          {
+            "node": "Prepare HTML Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare HTML Binary": {
+      "main": [
+        [
+          {
+            "node": "Gotenberg HTML to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gotenberg HTML to PDF": {
+      "main": [
+        [
+          {
+            "node": "Save PDF to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save PDF to Disk": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Each CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Merge CV and Photo",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Generate CV Text",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dc95d1ed-edc8-4197-9098-2796e5edbba7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "cv-gen-workflow-01",
+  "tags": []
+}

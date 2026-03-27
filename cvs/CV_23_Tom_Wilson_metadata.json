@@ -1,0 +1,24 @@
+{
+  "candidateName": "Tom Wilson",
+  "role": "AI Engineer",
+  "experience": "8 years",
+  "location": "Stockholm, Sweden",
+  "topSkills": [
+    "AWS",
+    "OpenAI API",
+    "Scikit-learn",
+    "Docker",
+    "Apache Kafka"
+  ],
+  "languages": [
+    "English (Native)",
+    "Danish (Fluent)",
+    "Italian (Intermediate)"
+  ],
+  "education": "PhD in Computer Science — IIT Bombay — 2015",
+  "certifications": [
+    "Certified Kubernetes Administrator"
+  ],
+  "cvId": "CV_23_Tom_Wilson",
+  "fileName": "CV_23_Tom_Wilson.pdf"
+}

@@ -1,0 +1,25 @@
+{
+  "candidateName": "John Brown",
+  "role": "DevOps Engineer",
+  "experience": "10 years",
+  "location": "Zurich, Switzerland",
+  "topSkills": [
+    "Docker",
+    "Azure",
+    "Git",
+    "Java",
+    "TypeScript"
+  ],
+  "languages": [
+    "French (Fluent)",
+    "Hindi (Native)",
+    "English (Fluent)"
+  ],
+  "education": "Master of Science in Data Science — UPC BARCELONA — 2014",
+  "certifications": [
+    "PMP Certification",
+    "Databricks Certified Data Engineer"
+  ],
+  "cvId": "CV_19_John_Brown",
+  "fileName": "CV_19_John_Brown.pdf"
+}

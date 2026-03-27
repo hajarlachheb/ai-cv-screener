@@ -1,0 +1,21 @@
+{
+  "candidateName": "Omar Okonkwo",
+  "role": "Cloud Architect",
+  "experience": "12 years",
+  "location": "Lisbon, Portugal",
+  "topSkills": [
+    "Python",
+    "Go",
+    "PostgreSQL",
+    "Prompt Engineering",
+    "Cloud Architecture"
+  ],
+  "languages": [
+    "English (Native)",
+    "Korean (Basic)"
+  ],
+  "education": "MBA — ETH Zurich — 2018",
+  "certifications": [],
+  "cvId": "CV_11_Omar_Okonkwo",
+  "fileName": "CV_11_Omar_Okonkwo.pdf"
+}

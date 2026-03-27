@@ -1,0 +1,217 @@
+{
+  "name": "04 - Recruiter View Builder (Structured CV Index)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9ed9243b-9eb1-4e19-88d8-9057eaf757da",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        96,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/cvs/*.pdf",
+        "options": {}
+      },
+      "id": "decd1de2-7f77-4b06-ab36-5b6f4cfbfe9b",
+      "name": "Read CV Files",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3167bae9-cd8c-485e-ab70-70ae6681955f",
+      "name": "Loop Over PDFs",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        768,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "9eec767f-5f69-4591-8b97-7b7ffe1175df",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst rawText = item.json.data || item.json.text || '';\nconst fileName = $('Loop Over PDFs').first().json.fileName;\nconst id = fileName.replace(/\\.pdf$/i, '');\n\nif (!rawText || rawText.length < 50 || rawText.startsWith('%PDF') || /^0{6,}\\s+65535\\s+f/.test(rawText)) {\n  return [];\n}\n\nconst text = rawText\n  .replace(/\\r\\n/g, '\\n')\n  .replace(/-- \\d+ of \\d+ --/g, '')\n  .replace(/[ \\t]{2,}/g, ' ')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\n\nconst lines = text.split('\\n').map((line) => line.trim()).filter(Boolean);\nconst fallbackName = id.replace(/^CV_\\d+_/, '').replace(/_/g, ' ');\n\nconst isHeading = (value) => /^(contact|skills|languages|certifications|professional summary|education|work experience)$/i.test(value.replace(/\\s+/g, ' '));\nconst isNameLike = (value) => /^[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?(?:\\s+[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?)+$/.test(value);\n\nlet name = fallbackName;\nfor (const line of lines.slice(0, 20)) {\n  if (isNameLike(line) && !isHeading(line)) {\n    name = line;\n    break;\n  }\n}\n\nlet role = '';\nlet experience = '';\nfor (const line of lines.slice(0, 30)) {\n  const match = line.match(/^(.*?)\\s*[·|•]\\s*(\\d+)\\s*yrs?\\s*experience/i);\n  if (match) {\n    role = match[1].trim();\n    experience = match[2] + ' years';\n    break;\n  }\n}\nif (!role) {\n  role = lines.find((line) => /engineer|developer|scientist|architect|manager|analyst|qa|automation/i.test(line) && line.length < 80) || '';\n}\n\nlet location = '';\nfor (const line of lines.slice(0, 20)) {\n  if (/@/.test(line) || /linkedin/i.test(line) || /^\\+/.test(line)) continue;\n  if (/^[A-Za-z .'-]+,\\s*[A-Za-z .'-]+$/.test(line) && !/experience/i.test(line)) {\n    location = line;\n    break;\n  }\n}\n\nconst skillKeywords = [\n  'Python','JavaScript','TypeScript','Java','C++','Go','Rust','SQL','PostgreSQL','MongoDB','React','Angular','Vue.js','Node.js',\n  'Django','Flask','FastAPI','Docker','Kubernetes','AWS','GCP','Azure','Terraform','Git','CI/CD','TensorFlow','PyTorch',\n  'Scikit-learn','Pandas','Machine Learning','Deep Learning','NLP','Computer Vision','REST APIs','GraphQL','Microservices',\n  'Linux','n8n','LangChain','OpenAI API','Hugging Face','RAG Pipelines','Prompt Engineering','Vector Databases','ChromaDB',\n  'Apache Kafka','Power BI','Tableau','Figma'\n];\n\nconst foundSkills = [];\nconst lowerText = text.toLowerCase();\nfor (const skill of skillKeywords) {\n  const escaped = skill.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&').replace(/\\s+/g, '\\\\s+');\n  const regex = new RegExp('(^|[^A-Za-z])' + escaped + '([^A-Za-z]|$)', 'i');\n  if (regex.test(text) || lowerText.includes(skill.toLowerCase())) {\n    foundSkills.push(skill);\n  }\n}\nconst skills = [...new Set(foundSkills)].slice(0, 5).join(', ');\n\nconst preview = text.replace(/\\s+/g, ' ').slice(0, 150);\n\nreturn [{\n  json: {\n    ID: id,\n    Name: name,\n    Role: role,\n    Experience: experience,\n    Skills: skills,\n    Location: location,\n    File: fileName,\n    Preview: preview,\n  }\n}];"
+      },
+      "id": "f53c8233-9cc3-48ec-bb77-49ad5f43cafd",
+      "name": "Extract Structured Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Extract Structured Fields').all().map((item) => item.json);\n\nif (rows.length === 0) {\n  throw new Error('No valid CV rows were extracted. Check PDF extraction output.');\n}\n\nconst deduped = [];\nconst seen = new Set();\nfor (const row of rows) {\n  if (!row.ID || seen.has(row.ID)) continue;\n  seen.add(row.ID);\n  deduped.push({\n    ID: row.ID || '',\n    Name: row.Name || '',\n    Role: row.Role || '',\n    Experience: row.Experience || '',\n    Skills: row.Skills || '',\n    Location: row.Location || '',\n    File: row.File || '',\n    Preview: row.Preview || '',\n  });\n}\n\ndeduped.sort((a, b) => a.ID.localeCompare(b.ID));\n\nreturn deduped.map((row) => ({ json: row }));"
+      },
+      "id": "ac322346-9365-4a4d-8515-575beb380a84",
+      "name": "Collect Structured Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "fileFormat": "xlsx",
+        "options": {
+          "compression": false,
+          "fileName": "cv_index.xlsx",
+          "headerRow": true,
+          "sheetName": "Candidates"
+        }
+      },
+      "id": "48c8b96d-3112-404a-914f-18ef09b5eb17",
+      "name": "Convert to XLSX",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/cvs/cv_index.xlsx",
+        "options": {}
+      },
+      "id": "aaa077e4-b702-4917-8a16-bce5f54a0a48",
+      "name": "Save Excel Index",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        704
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Read CV Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CV Files": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over PDFs": {
+      "main": [
+        [
+          {
+            "node": "Convert to XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Structured Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Structured Fields": {
+      "main": [
+        [
+          {
+            "node": "Collect Structured Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Structured Rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to XLSX": {
+      "main": [
+        [
+          {
+            "node": "Save Excel Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "039b0c6c-cde9-4b88-8af6-ecfaf961d178",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "iovs3jgiZavaXtcE",
+  "tags": []
+}

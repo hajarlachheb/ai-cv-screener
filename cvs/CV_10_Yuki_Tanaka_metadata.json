@@ -1,0 +1,23 @@
+{
+  "candidateName": "Yuki Tanaka",
+  "role": "Product Manager",
+  "experience": "13 years",
+  "location": "Lisbon, Portugal",
+  "topSkills": [
+    "Machine Learning",
+    "NLP",
+    "RAG Pipelines",
+    "Python",
+    "Vector Databases"
+  ],
+  "languages": [
+    "Spanish (Native)",
+    "Catalan (Native)",
+    "German (Fluent)",
+    "French (Fluent)"
+  ],
+  "education": "MSc Machine Learning — University of Cambridge — 2018",
+  "certifications": [],
+  "cvId": "CV_10_Yuki_Tanaka",
+  "fileName": "CV_10_Yuki_Tanaka.pdf"
+}

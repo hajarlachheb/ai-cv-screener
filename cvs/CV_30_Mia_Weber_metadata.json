@@ -1,0 +1,25 @@
+{
+  "candidateName": "Mia Weber",
+  "role": "Mobile Developer",
+  "experience": "11 years",
+  "location": "Stockholm, Sweden",
+  "topSkills": [
+    "PyTorch",
+    "Rust",
+    "n8n",
+    "Scikit-learn",
+    "Prompt Engineering"
+  ],
+  "languages": [
+    "French (Fluent)",
+    "German (Intermediate)",
+    "English (Fluent)"
+  ],
+  "education": "Master of Science (MSc) in Artificial Intelligence — University of Toronto — 2020",
+  "certifications": [
+    "TensorFlow Developer Certificate - Google",
+    "Project Management Professional (PMP) - Project Management Institute (PMI)"
+  ],
+  "cvId": "CV_30_Mia_Weber",
+  "fileName": "CV_30_Mia_Weber.pdf"
+}

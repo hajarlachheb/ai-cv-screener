@@ -1,0 +1,25 @@
+{
+  "candidateName": "Clara Fischer",
+  "role": "Frontend Developer",
+  "experience": "13 years",
+  "location": "Brussels, Belgium",
+  "topSkills": [
+    "Vue.js",
+    "GraphQL",
+    "GCP",
+    "Azure",
+    "Machine Learning"
+  ],
+  "languages": [
+    "Italian (Intermediate)",
+    "Portuguese (Fluent)",
+    "Hindi (Native)"
+  ],
+  "education": "MSc Computer Science — IIT Bombay — 2015",
+  "certifications": [
+    "Google Cloud Professional Data Engineer",
+    "AWS Certified Solutions Architect"
+  ],
+  "cvId": "CV_20_Clara_Fischer",
+  "fileName": "CV_20_Clara_Fischer.pdf"
+}

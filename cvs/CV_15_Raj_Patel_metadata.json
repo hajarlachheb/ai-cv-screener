@@ -1,0 +1,23 @@
+{
+  "candidateName": "Raj Patel",
+  "role": "Mobile Developer",
+  "experience": "3 years",
+  "location": "Stockholm, Sweden",
+  "topSkills": [
+    "Python",
+    "React",
+    "Deep Learning",
+    "PyTorch",
+    "SQL"
+  ],
+  "languages": [
+    "French (Intermediate)",
+    "Dutch (Fluent)",
+    "Korean (Basic)",
+    "Spanish (Fluent)"
+  ],
+  "education": "Bachelor of Science in Software Engineering — University of Copenhagen — 2018",
+  "certifications": [],
+  "cvId": "CV_15_Raj_Patel",
+  "fileName": "CV_15_Raj_Patel.pdf"
+}

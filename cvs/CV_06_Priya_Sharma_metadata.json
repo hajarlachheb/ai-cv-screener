@@ -1,0 +1,22 @@
+{
+  "candidateName": "Priya Sharma",
+  "role": "Backend Developer",
+  "experience": "10 years",
+  "location": "Toronto, Canada",
+  "topSkills": [
+    "Java",
+    "FastAPI",
+    "Kubernetes",
+    "MongoDB",
+    "Hugging Face"
+  ],
+  "languages": [
+    "English (Native/Fluent)",
+    "Spanish (Native)",
+    "German (Intermediate)"
+  ],
+  "education": "Ph.D. in Computer Science — Universitat Politècnica de Catalunya (UPC) — 2014",
+  "certifications": [],
+  "cvId": "CV_06_Priya_Sharma",
+  "fileName": "CV_06_Priya_Sharma.pdf"
+}

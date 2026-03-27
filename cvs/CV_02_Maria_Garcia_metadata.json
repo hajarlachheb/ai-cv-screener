@@ -1,0 +1,22 @@
+{
+  "candidateName": "Maria Garcia",
+  "role": "Data Scientist",
+  "experience": "6 years",
+  "location": "Barcelona, Spain",
+  "topSkills": [
+    "Machine Learning",
+    "Vector Databases",
+    "PyTorch",
+    "TensorFlow",
+    "Kubernetes"
+  ],
+  "languages": [
+    "English (Native/Fluent)"
+  ],
+  "education": "Bachelor of Science in Software Engineering — University of Toronto — 2013",
+  "certifications": [
+    "Google Cloud Professional Data Engineer"
+  ],
+  "cvId": "CV_02_Maria_Garcia",
+  "fileName": "CV_02_Maria_Garcia.pdf"
+}

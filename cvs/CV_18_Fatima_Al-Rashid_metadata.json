@@ -1,0 +1,24 @@
+{
+  "candidateName": "Fatima Al-Rashid",
+  "role": "ML Engineer",
+  "experience": "11 years",
+  "location": "London, UK",
+  "topSkills": [
+    "Node.js",
+    "AWS",
+    "Microservices",
+    "Django",
+    "Go"
+  ],
+  "languages": [
+    "English (Fluent)",
+    "French (Fluent)"
+  ],
+  "education": "MSc Business Analytics — TU Munich — 2013",
+  "certifications": [
+    "Certified Kubernetes Administrator",
+    "Azure AI Engineer Associate"
+  ],
+  "cvId": "CV_18_Fatima_Al-Rashid",
+  "fileName": "CV_18_Fatima_Al-Rashid.pdf"
+}

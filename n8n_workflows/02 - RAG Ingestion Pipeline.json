@@ -1,0 +1,292 @@
+{
+  "name": "02 - RAG Ingestion Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        1616
+      ],
+      "id": "d09dbde2-f215-4f7d-b586-92fe339368e7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "24569010-2aed-4e1f-bd4b-ce3754249be1",
+      "name": "Recursive Text Splitter1",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        976,
+        2320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cdfde44c-e58e-4ac3-959d-63096a2e9eb3",
+      "name": "Loop Over PDFs2",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        0,
+        1616
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "8169dad4-05ef-408d-b946-493a6051423e",
+      "name": "Extract Text from PDF2",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        480,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst text = item.json.data || item.json.text || '';\nconst fileName = $('Loop Over PDFs2').first().json.fileName;\nconst cvId = fileName.replace(/\\.pdf$/i, '');\n\nif (text.startsWith('%PDF') || text.length < 50 || /^0{6,}\\s+65535\\s+f/.test(text)) {\n  throw new Error('Text extraction failed for ' + fileName + '. Got raw PDF binary or empty text.');\n}\n\nconst cleanedText = text\n  .replace(/\\r\\n/g, '\\n')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .replace(/\\s{2,}/g, ' ')\n  .replace(/-- \\d+ of \\d+ --/g, '')\n  .trim();\n\nconst lines = cleanedText.split('\\n').map(l => l.trim()).filter(Boolean);\n\nconst candidateName = cvId.replace(/^CV_\\d+_/, '').replace(/_/g, ' ');\n\nlet role = '';\nlet experience = '';\nlet location = '';\n\nfor (const line of lines.slice(0, 30)) {\n  const match = line.match(/^(.*?)\\s*[\\u00b7\\u2022|]\\s*(\\d+)\\s*yrs?\\s*experience/i);\n  if (match) {\n    role = match[1].trim();\n    experience = match[2] + ' years';\n    break;\n  }\n}\nif (!role) {\n  for (const line of lines) {\n    if (/engineer|developer|scientist|architect|manager|analyst|qa|automation/i.test(line) && line.length < 80 && !/contact|skills|languages|certif/i.test(line)) {\n      role = line;\n      break;\n    }\n  }\n}\n\nfor (const line of lines.slice(0, 20)) {\n  if (/@/.test(line) || /linkedin/i.test(line) || /^\\+/.test(line)) continue;\n  if (/^[A-Za-z .''-]+,\\s*[A-Za-z .''-]+$/.test(line) && !/experience/i.test(line)) {\n    location = line;\n    break;\n  }\n}\n\nreturn [{\n  json: {\n    cleanedText,\n    fileName,\n    cvId,\n    candidateName,\n    role,\n    experience,\n    location,\n    charCount: cleanedText.length\n  }\n}];"
+      },
+      "id": "9b2d684a-5da9-4bc0-8293-e4dc6de559dd",
+      "name": "Clean Text + Metadata2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "cv_screener_vectorstore"
+      },
+      "id": "f3d45dc4-56e3-4528-99f3-b4f31bc70b91",
+      "name": "In-Memory Vector Store2",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2-preview"
+      },
+      "id": "9dc29c5f-dcac-4700-8bc5-b4bdfd656031",
+      "name": "Google Embeddings2",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        832,
+        2144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0a77e156-9433-4a7d-ba9c-bc738b61a13a",
+      "name": "Default Data Loader2",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        992,
+        2128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst {\n  cleanedText = '',\n  fileName = '',\n  cvId = '',\n  candidateName = '',\n  role = '',\n  experience = '',\n  location = ''\n} = item.json;\n\nconst chunkSize = 1200;\nconst chunkOverlap = 300;\nconst step = chunkSize - chunkOverlap;\nconst header = [\n  'CANDIDATE: ' + candidateName,\n  'CV ID: ' + cvId,\n  'FILE: ' + fileName,\n  role ? 'ROLE: ' + role : '',\n  experience ? 'EXPERIENCE: ' + experience : '',\n  location ? 'LOCATION: ' + location : ''\n].filter(Boolean).join('\\n');\n\nconst chunks = [];\nfor (let start = 0; start < cleanedText.length; start += step) {\n  const end = Math.min(start + chunkSize, cleanedText.length);\n  const chunkBody = cleanedText.slice(start, end).trim();\n  if (!chunkBody) continue;\n  chunks.push({\n    json: {\n      text: header + '\\n\\n' + chunkBody\n    }\n  });\n  if (end >= cleanedText.length) break;\n}\n\nreturn chunks;"
+      },
+      "id": "7fd7d507-4c21-4fa9-b3af-01b5a43e6a80",
+      "name": "Build Context-Rich Chunks1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst fileName = $('Loop Over PDFs2').first().json.fileName;\nreturn [{ json: { message: 'Indexed: ' + fileName, totalItems: items.length } }];"
+      },
+      "id": "35c1932e-6730-4f6e-9efa-0482622105a3",
+      "name": "Log Progress2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/cvs/*.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -496,
+        1616
+      ],
+      "id": "b6c81d0f-6ce5-445e-9e1c-c593933ac22e",
+      "name": "Read/Write Files from Disk2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader2",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over PDFs2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extract Text from PDF2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF2": {
+      "main": [
+        [
+          {
+            "node": "Clean Text + Metadata2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Text + Metadata2": {
+      "main": [
+        [
+          {
+            "node": "Build Context-Rich Chunks1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In-Memory Vector Store2": {
+      "main": [
+        [
+          {
+            "node": "Log Progress2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Embeddings2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "In-Memory Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader2": {
+      "ai_document": [
+        [
+          {
+            "node": "In-Memory Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Context-Rich Chunks1": {
+      "main": [
+        [
+          {
+            "node": "In-Memory Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Progress2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "58051a8d-9411-41ea-aba2-510ded9f9944",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "rag-indexing-workflow-02",
+  "tags": []
+}

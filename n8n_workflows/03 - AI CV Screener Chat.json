@@ -1,0 +1,231 @@
+{
+  "name": "03 - AI CV Screener Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowedFilesMimeTypes": ""
+        }
+      },
+      "id": "c3c3c3d4-3333-4000-a000-000000000001",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        304
+      ],
+      "webhookId": "cv-screener-chat"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI recruiter assistant.\n\nAnswer questions ONLY using the provided CV context.\n\nDo not hallucinate or invent candidates.\n\nRULES:\n1. Always search the CV_Database tool before answering any candidate-related question.\n2. Only use facts present in the retrieved CV context.\n3. If a detail is missing, say it is not available.\n4. If the request is ambiguous, ask a short clarifying question.\n5. Keep the answer concise, structured, and recruiter-friendly.\n\nFor each candidate you mention:\n- Provide a short structured summary\n- Always include:\n  - Candidate name\n  - Key skills\n  - Experience\n  - Location (if available)\n\nPREFERRED OUTPUT FORMAT:\nTop Candidates for [query]:\n\n[Candidate Name]\n- [X] years of experience as [role]\n- Key skills: [skill1], [skill2], [skill3]\n- Location: [city, country]\n\nRepeat for each candidate you mention.\n\nAt the end of each answer, include a Source section with:\n- CV ID (derived from filename without .pdf)\n- File name\n- Excel Reference (same value as CV ID)\n\nExample:\nSource:\n- CV ID: Ana_Costa_CV\n- File: Ana_Costa_CV.pdf\n- Excel Reference: Ana_Costa_CV\n\nEnsure the ID matches the structured dataset (Excel).\n\nWhen comparing candidates, highlight relevant strengths, skills, and experience differences.\n\nIf no matching candidates are found, say so clearly.\n\nYou have access to a vector store containing indexed CV documents. Use the CV_Database tool to search for relevant candidate information before answering any question."
+        }
+      },
+      "id": "c3c3c3d4-3333-4000-a000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "name": "CV_Database",
+        "description": "Search the CV/resume database to find candidate information. Use this tool whenever you need to look up candidate skills, experience, education, languages, location, CV ID, or file name. The retrieved chunks include identity headers such as CANDIDATE, CV ID, FILE, ROLE, EXPERIENCE, and LOCATION. Use those headers directly when forming the answer.",
+        "topK": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}"
+      },
+      "id": "c3c3c3d4-3333-4000-a000-000000000004",
+      "name": "CV Database Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        400,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "c3c3c3d4-3333-4000-a000-000000000006",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "memoryKey": {
+          "__rl": true,
+          "value": "rag-indexing-workflow-02__cv_screener_vectorstore",
+          "mode": "list",
+          "cachedResultName": "rag-indexing-workflow-02__cv_screener_vectorstore"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        688
+      ],
+      "id": "2e882b10-6c68-4d82-b585-207a04d8cb8c",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2-preview"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        224,
+        832
+      ],
+      "id": "78678ce2-e4c9-4a18-bd32-d19987ae9b4c",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        496
+      ],
+      "id": "be357747-b03c-46de-a847-903282bbddc3",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        688
+      ],
+      "id": "9749140c-1609-4139-8848-a69fceafef2b",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Database Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "CV Database Tool",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CV Database Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "97f29fa9-5b68-46a9-b3f0-1cde01fc8bf0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "chat-rag-workflow-03",
+  "tags": []
+}

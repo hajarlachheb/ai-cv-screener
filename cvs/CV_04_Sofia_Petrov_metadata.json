@@ -1,0 +1,26 @@
+{
+  "candidateName": "Sofia Petrov",
+  "role": "DevOps Engineer",
+  "experience": "8 years",
+  "location": "Berlin, Germany",
+  "topSkills": [
+    "Kubernetes",
+    "OpenAI API",
+    "Vector Databases",
+    "Rust",
+    "React"
+  ],
+  "languages": [
+    "Arabic (Native)",
+    "Korean (Basic)",
+    "Danish (Fluent)",
+    "Hindi (Native)"
+  ],
+  "education": "Master of Business Administration (MBA) — Imperial College London — 2015",
+  "certifications": [
+    "Google Cloud Professional Data Engineer",
+    "Databricks Certified Data Engineer"
+  ],
+  "cvId": "CV_04_Sofia_Petrov",
+  "fileName": "CV_04_Sofia_Petrov.pdf"
+}

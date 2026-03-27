@@ -1,0 +1,25 @@
+{
+  "candidateName": "Hugo Dubois",
+  "role": "QA Engineer",
+  "experience": "11 years",
+  "location": "Paris, France",
+  "topSkills": [
+    "Rust",
+    "TensorFlow",
+    "Hugging Face",
+    "Apache Kafka",
+    "Node.js"
+  ],
+  "languages": [
+    "German (Intermediate)",
+    "English (Native)",
+    "Spanish (Native)"
+  ],
+  "education": "MSc Business Analytics — IMPERIAL COLLEGE LONDON — 2014",
+  "certifications": [
+    "PMP Certification",
+    "Databricks Certified Data Engineer"
+  ],
+  "cvId": "CV_27_Hugo_Dubois",
+  "fileName": "CV_27_Hugo_Dubois.pdf"
+}

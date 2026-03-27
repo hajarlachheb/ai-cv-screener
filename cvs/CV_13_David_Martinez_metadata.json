@@ -1,0 +1,22 @@
+{
+  "candidateName": "David Martinez",
+  "role": "AI Automation Engineer",
+  "experience": "12 years",
+  "location": "Copenhagen, Denmark",
+  "topSkills": [
+    "Deep Learning",
+    "NLP",
+    "Computer Vision",
+    "Apache Kafka",
+    "Scikit-learn"
+  ],
+  "languages": [
+    "Swedish (Native)",
+    "German (Fluent)",
+    "English (Fluent Professional)"
+  ],
+  "education": "PhD in Artificial Intelligence — University of Copenhagen — 2013",
+  "certifications": [],
+  "cvId": "CV_13_David_Martinez",
+  "fileName": "CV_13_David_Martinez.pdf"
+}

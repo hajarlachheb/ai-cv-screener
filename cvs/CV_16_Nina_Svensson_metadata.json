@@ -1,0 +1,26 @@
+{
+  "candidateName": "Nina Svensson",
+  "role": "Software Engineer",
+  "experience": "12 years",
+  "location": "Lisbon, Portugal",
+  "topSkills": [
+    "PyTorch",
+    "LangChain",
+    "Azure",
+    "GCP",
+    "React"
+  ],
+  "languages": [
+    "Portuguese (Fluent)",
+    "Catalan (Native)",
+    "German (Intermediate)",
+    "Chinese (Mandarin) (Intermediate)"
+  ],
+  "education": "PhD in Computer Science — University of Barcelona — 2018",
+  "certifications": [
+    "AWS Certified Solutions Architect",
+    "Azure AI Engineer Associate"
+  ],
+  "cvId": "CV_16_Nina_Svensson",
+  "fileName": "CV_16_Nina_Svensson.pdf"
+}

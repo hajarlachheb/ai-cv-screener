@@ -1,0 +1,280 @@
+{
+  "name": "03-1 - AI CV Screener Chat Enhanced (RAG + Metadata)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowedFilesMimeTypes": ""
+        }
+      },
+      "id": "f03e9bde-ae5b-4f22-99f8-8e93515bcff7",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        0
+      ],
+      "webhookId": "cv-screener-chat-enhanced"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst candidates = [];\nfor (let i = 0; i < items.length; i++) {\n  try {\n    const binaryData = await this.helpers.getBinaryDataBuffer(i, 'data');\n    const text = binaryData.toString('utf-8');\n    const meta = JSON.parse(text);\n    candidates.push(meta);\n  } catch (e) {\n    // skip invalid files\n  }\n}\n\nif (candidates.length === 0) {\n  return [{\n    json: {\n      candidateIndex: 'No candidate metadata found. Run Workflow 02-1 first.',\n      candidateCount: 0,\n      chatInput: $('Chat Trigger').first().json.chatInput || ''\n    }\n  }];\n}\n\nconst lines = candidates.map(c => {\n  const skills = (c.topSkills || []).join(', ');\n  const langs = (c.languages || []).join(', ');\n  const certs = (c.certifications || []).join(', ');\n  return [\n    '- ID: ' + (c.cvId || ''),\n    '  Name: ' + (c.candidateName || ''),\n    '  Role: ' + (c.role || 'N/A'),\n    '  Experience: ' + (c.experience || 'N/A'),\n    '  Location: ' + (c.location || 'N/A'),\n    '  Top Skills: ' + (skills || 'N/A'),\n    '  Languages: ' + (langs || 'N/A'),\n    '  Education: ' + (c.education || 'N/A'),\n    '  Certifications: ' + (certs || 'N/A')\n  ].join('\\n');\n});\n\nconst index = 'CANDIDATE DATABASE (' + candidates.length + ' candidates):\\n\\n' + lines.join('\\n\\n');\n\nreturn [{\n  json: {\n    candidateIndex: index,\n    candidateCount: candidates.length,\n    chatInput: $('Chat Trigger').first().json.chatInput || ''\n  }\n}];"
+      },
+      "id": "6dafb638-b0a6-49f9-af9e-f383cf2dc6ad",
+      "name": "Format Candidate Index",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an AI recruiter assistant with access to a structured candidate database and a semantic CV search tool.\n\nCANDIDATE INDEX (structured metadata for ALL candidates):\n{{ $json.candidateIndex }}\n\n---\n\nINSTRUCTIONS:\n\n1. USE THE CANDIDATE INDEX ABOVE for quick lookups: names, roles, skills, experience, location, languages, certifications.\n2. USE THE CV_Database SEARCH TOOL when you need detailed information not in the index (e.g., specific achievements, project descriptions, full work history).\n3. NEVER hallucinate or invent candidates. Only use candidates listed in the index above.\n4. If a detail is missing from both the index and the search results, say it is not available.\n\nRESPONSE FORMAT:\n\nFor each candidate you mention, provide:\n\n[Candidate Name]\n- Role: [job title]\n- Experience: [X years]\n- Key Skills: [skill1, skill2, skill3]\n- Languages: [lang1, lang2]\n- Location: [city, country]\n- Education: [degree, institution]\n- Certifications: [cert1, cert2]\n\nAt the end, ALWAYS include:\n\nSource:\n- CV ID: [cvId]\n- File: [fileName].pdf\n\nWhen comparing candidates, use a clear side-by-side format highlighting differences.\n\nIf no matching candidates are found, say so clearly and suggest alternative search terms.\n\nKeep answers concise, structured, and recruiter-friendly."
+        }
+      },
+      "id": "c7c94a01-3008-4e69-a73e-80b2b9bb9479",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "c95737c3-a37e-41f1-8b5f-ca907d52b743",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "name": "CV_Database",
+        "description": "Search the full CV text database for detailed candidate information. Use this when you need specifics not in the candidate index: job achievements, project details, full work history, bullet-point accomplishments. Returns text chunks with identity headers (CANDIDATE, CV ID, FILE, ROLE, EXPERIENCE, LOCATION, TOP SKILLS, LANGUAGES).",
+        "topK": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}"
+      },
+      "id": "31ed1595-53e5-46fb-9847-335b10bfcaad",
+      "name": "CV Database Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        816,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "memoryKey": {
+          "__rl": true,
+          "value": "rag-indexing-workflow-02__cv_screener_vectorstore",
+          "mode": "list",
+          "cachedResultName": "rag-indexing-workflow-02__cv_screener_vectorstore"
+        }
+      },
+      "id": "9dff8e9b-fdb1-48e6-9a5c-98a0390a9a12",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "id": "80ae3b1b-fb33-4e8e-81cf-a19a4be10b17",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        576
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/cvs/*_metadata.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        0
+      ],
+      "id": "88097308-00f2-442b-a7b2-8fa1c16e955c",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        224
+      ],
+      "id": "6dae14c8-1438-4482-811b-f382b74dd656",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        960,
+        400
+      ],
+      "id": "7cb90465-a9ef-4b73-bef4-07486e7a8dbf",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Format Candidate Index": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Database Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "CV Database Tool",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Format Candidate Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CV Database Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1122f209-4841-4ecb-abb7-1483f7ab3377",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "30AvNGDv7SEsJ8SI",
+  "tags": []
+}

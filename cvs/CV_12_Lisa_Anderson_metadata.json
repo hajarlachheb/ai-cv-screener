@@ -1,0 +1,24 @@
+{
+  "candidateName": "Lisa Anderson",
+  "role": "QA Engineer",
+  "experience": "13 years",
+  "location": "Zurich, Switzerland",
+  "topSkills": [
+    "Node.js",
+    "JavaScript",
+    "AWS",
+    "Hugging Face",
+    "SQL"
+  ],
+  "languages": [
+    "German (Fluent)",
+    "Portuguese (Fluent)",
+    "English (Fluent)"
+  ],
+  "education": "MSc Software Engineering — UAB Barcelona — 2017",
+  "certifications": [
+    "Certified Scrum Master"
+  ],
+  "cvId": "CV_12_Lisa_Anderson",
+  "fileName": "CV_12_Lisa_Anderson.pdf"
+}

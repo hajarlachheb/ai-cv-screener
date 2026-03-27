@@ -1,0 +1,24 @@
+{
+  "candidateName": "Erik Johansson",
+  "role": "NLP Engineer",
+  "experience": "9 years",
+  "location": "Toronto, Canada",
+  "topSkills": [
+    "TypeScript",
+    "JavaScript",
+    "REST APIs",
+    "LangChain",
+    "Terraform"
+  ],
+  "languages": [
+    "French (Fluent)",
+    "English (Native)"
+  ],
+  "education": "MSc Business Analytics — UPC Barcelona — 2017",
+  "certifications": [
+    "AWS Certified Solutions Architect",
+    "Google Cloud Professional Data Engineer"
+  ],
+  "cvId": "CV_29_Erik_Johansson",
+  "fileName": "CV_29_Erik_Johansson.pdf"
+}

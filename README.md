@@ -1,108 +1,189 @@
 # AI-Powered CV Screener
 
-An end-to-end AI-powered CV screening tool built with **RAG (Retrieval-Augmented Generation)** that lets you chat with a collection of resumes. Ask natural language questions about candidates and get grounded, sourced answers.
+An end-to-end AI-powered CV screening tool built with **n8n**, **Docker Compose**, and **RAG (Retrieval-Augmented Generation)**. Generate realistic CVs, extract structured metadata with AI, index them into a vector store, and chat with the entire candidate database using natural language.
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Flask](https://img.shields.io/badge/Flask-3.0-green)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-purple)
-![n8n](https://img.shields.io/badge/n8n-Workflows_Included-orange)
+![n8n](https://img.shields.io/badge/n8n-Automation_Platform-ff6d5a)
+![RAG](https://img.shields.io/badge/RAG-Vector_Search-purple)
+![Gemini](https://img.shields.io/badge/Gemini-LLM_%2B_Embeddings-blue)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
 ---
 
 ## Architecture Overview
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                    AI CV Screener System                      │
-├──────────────────────────────────────────────────────────────┤
-│                                                              │
-│  ┌─────────────┐    ┌──────────────┐    ┌────────────────┐  │
-│  │   CV Gen     │───>│  PDF CVs     │───>│  Text Extract  │  │
-│  │  (Faker +    │    │  (30 files)  │    │  (PyMuPDF)     │  │
-│  │   FPDF2)     │    └──────────────┘    └───────┬────────┘  │
-│  └─────────────┘                                 │           │
-│                                                  ▼           │
-│                                        ┌─────────────────┐   │
-│                                        │   Chunking      │   │
-│                                        │  (800 chars,    │   │
-│                                        │   150 overlap)  │   │
-│                                        └────────┬────────┘   │
-│                                                 │            │
-│                                                 ▼            │
-│  ┌─────────────┐                     ┌─────────────────┐    │
-│  │  Gemini /    │◄────Embeddings────│  ChromaDB        │    │
-│  │  OpenRouter  │                    │  Vector Store    │    │
-│  │  (LLM)      │                    └────────┬────────┘    │
-│  └──────┬──────┘                              │            │
-│         │                                     │            │
-│         ▼                          ┌──────────┘            │
-│  ┌─────────────┐          ┌───────┴────────┐              │
-│  │  Generated  │          │  Semantic       │              │
-│  │  Answer     │◄─────────│  Search         │              │
-│  └──────┬──────┘          └───────▲────────┘              │
-│         │                         │                        │
-│         ▼                         │                        │
-│  ┌─────────────────────────────────────────────────┐      │
-│  │              Flask Web Chat UI                   │      │
-│  │  ┌─────────┐  ┌──────────┐  ┌──────────────┐   │      │
-│  │  │ Question │─>│ RAG      │─>│ Answer +     │   │      │
-│  │  │ Input    │  │ Pipeline │  │ Sources      │   │      │
-│  │  └─────────┘  └──────────┘  └──────────────┘   │      │
-│  └─────────────────────────────────────────────────┘      │
-└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                  AI CV Screener — n8n Workflow Architecture           │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  WF 01: CV Generation                                                │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌──────────┐           │
+│  │ Manual   │─>│ Code:    │─>│ Gemini    │─>│ Gotenberg│─> 30 PDFs │
+│  │ Trigger  │  │ 30 CVs   │  │ LLM + Img │  │ HTML→PDF │           │
+│  └──────────┘  └──────────┘  └───────────┘  └──────────┘           │
+│                                                                      │
+│  WF 02-1: AI Metadata Extraction                                     │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌──────────┐           │
+│  │ Manual   │─>│ Read     │─>│ Gemini    │─>│ Save     │─> 30 JSONs│
+│  │ Trigger  │  │ PDFs     │  │ Extract   │  │ Metadata │           │
+│  └──────────┘  └──────────┘  └───────────┘  └──────────┘           │
+│                                                                      │
+│  WF 02: RAG Indexing                                                 │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌──────────┐           │
+│  │ Manual   │─>│ Read PDFs│─>│ Read JSON │─>│ Chunk +  │─> Vector  │
+│  │ Trigger  │  │ + Extract│  │ Metadata  │  │ Embed    │   Store   │
+│  └──────────┘  └──────────┘  └───────────┘  └──────────┘           │
+│                                                                      │
+│  WF 03-1: Enhanced Chat (RAG + Metadata)                             │
+│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌──────────┐           │
+│  │ n8n Chat │─>│ Load All │─>│ AI Agent  │─>│ Answer   │           │
+│  │ Trigger  │  │ Metadata │  │ + Vector  │  │ +Sources │           │
+│  └──────────┘  └──────────┘  │ Search    │  └──────────┘           │
+│                               └───────────┘                         │
+│  Sub-components:                                                     │
+│  - LLM: Google Gemini 2.0 Flash                                     │
+│  - Embeddings: Google gemini-embedding-001                           │
+│  - Vector Store: n8n In-Memory Vector Store                          │
+│  - Memory: Window Buffer (conversation history)                      │
+│  - PDF Engine: Gotenberg (HTML → PDF)                                │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## Quick Start
 
-### 1. Clone and Setup
+### Prerequisites
+- **Docker** and **Docker Compose** installed
+- **Google AI Studio API Key** (free): https://aistudio.google.com/apikey
+
+### 1. Clone and Start
 
 ```bash
+git clone <repo-url> ai-cv-screener
 cd ai-cv-screener
-pip install -r requirements.txt
+docker-compose up -d
 ```
 
-### 2. Configure API Key
+This starts:
+- **n8n** at http://localhost:5678
+- **Gotenberg** (PDF engine) at http://localhost:3000
 
-```bash
-# Copy the example env file
-cp .env.example .env
+### 2. Initial n8n Setup
+1. Open http://localhost:5678
+2. Create your n8n account (first-time only, local)
+3. Go to **Settings → Credentials → Add Credential**
+4. Add **Google Gemini (PaLM) API** with your API key
 
-# Edit .env and add your API key (choose one):
-# - Google AI Studio (free): https://aistudio.google.com/apikey
-# - OpenRouter (free models): https://openrouter.ai/settings/keys
+### 3. Import Workflows
+Go to **Workflows → Import from File** and import these from the `n8n_workflows/` folder:
+
+| Order | File | Workflow |
+|-------|------|----------|
+| 1 | `01 - CV Generation Pipeline.json` | Generate 30 realistic CV PDFs |
+| 2 | `02-1 - AI Metadata Extraction (PDF → JSON).json` | AI-extract structured metadata from PDFs |
+| 3 | `02 - RAG Ingestion Pipeline.json` | Index PDFs into vector store with metadata |
+| 4 | `03-1 - AI CV Screener Chat Enhanced (RAG + Metadata).json` | Enhanced chat with metadata + vector search |
+
+Optional:
+| | `03 - AI CV Screener Chat.json` | Basic chat (vector search only, no metadata) |
+| | `OPTIONAL - 04 - Recruiter View Builder (Structured CV Index).json` | Generate Excel index of all candidates |
+
+### 4. Configure Credentials
+After importing, open each workflow and:
+1. Click on every **Google Gemini** / **Embeddings** node
+2. Select your Google Gemini credential from the dropdown
+3. Save the workflow (Ctrl+S)
+
+### 5. Run the Pipeline
+
+```
+Step 1 → Workflow 01: Generate CVs
+         Execute → generates 30 PDF CVs (~2-3 min)
+
+Step 2 → Workflow 02-1: Extract Metadata
+         Execute → Gemini reads each PDF and saves structured JSON (~1-2 min)
+
+Step 3 → Workflow 02: Index into Vector Store
+         Execute → chunks PDFs with metadata headers, embeds into vector store
+
+Step 4 → Workflow 03-1: Chat
+         Click "Chat" → ask questions about candidates
 ```
 
-### 3. Generate CVs
+### 6. Sample Questions
 
-```bash
-python generate_cvs.py
-# Generates 30 realistic PDF CVs in the /cvs folder
-```
+| Question | What It Tests |
+|----------|--------------|
+| "Who has experience with Python?" | Skill-based filtering |
+| "Find candidates in Paris with 10+ years experience" | Multi-criteria search |
+| "Compare the top 3 candidates for a ML Engineer role" | Comparative analysis |
+| "Who speaks both English and French?" | Language filtering |
+| "List all candidates with AWS certifications" | Certification lookup |
+| "Rank all candidates by years of experience" | Aggregation |
+| "Find Python developers who don't know Java" | Exclusion query |
+| "I need someone to build an AI web app. Recommend someone." | Reasoning query |
+| "What are the most common skills across all candidates?" | Statistics |
 
-### 4. Index CVs (Build Vector Store)
+---
 
-```bash
-python rag_pipeline.py
-# Extracts text, chunks it, embeds it, stores in ChromaDB
-```
+## Workflow Details
 
-### 5. Launch Chat Interface
+### Workflow 01: CV Generation Pipeline
+Generates 30 diverse, realistic CV PDFs with AI-generated text, profile photos, and structured layouts.
 
-```bash
-python app.py
-# Open http://localhost:5000
-```
+- **Manual Trigger** → starts the pipeline
+- **Code Node** → generates structured candidate data (names, skills, experience, education from curated pools)
+- **Loop** → processes one CV at a time
+- **Google Gemini LLM** → generates professional summary and job achievements
+- **Image Generation** → creates gender/ethnicity-appropriate headshot based on candidate name
+- **Code Node** → formats as styled two-column HTML with sidebar (skills, languages, certs) and main area (summary, experience, education)
+- **Gotenberg** → converts HTML to multi-page PDF
+- **Write File** → saves to `/data/cvs/`
 
-### 6. Ask Questions!
+### Workflow 02-1: AI Metadata Extraction
+Uses Gemini to extract structured metadata from each CV PDF into JSON files.
 
-Try these sample queries:
-- *"Who has experience with Python?"*
-- *"Which candidate graduated from UPC?"*
-- *"Summarize the profile of candidates with ML experience"*
-- *"Who speaks Spanish and knows Docker?"*
-- *"Find the best candidates for a Data Engineer role"*
+- **Read PDFs** → loads all PDFs from `/data/cvs/`
+- **Extract Text** → extracts text content from each PDF
+- **Gemini LLM Chain** → parses CV text and returns structured JSON:
+  - `candidateName`, `role`, `experience`, `location`
+  - `topSkills` (top 5), `languages`, `education`, `certifications`
+- **Save JSON** → writes `CV_XX_Name_metadata.json` alongside each PDF
+
+### Workflow 02: RAG Indexing Pipeline
+Indexes CV text into a vector store with rich metadata headers on every chunk.
+
+- **Read PDFs** → loads all PDFs from `/data/cvs/`
+- **Extract Text** → extracts text from each PDF
+- **Read AI Metadata** → reads the corresponding `_metadata.json` file (from Workflow 02-1)
+- **Build Context-Rich Chunks** → splits text into 1200-char chunks with 300-char overlap, prepends identity header to every chunk:
+  ```
+  CANDIDATE: James Smith
+  CV ID: CV_01_James_Smith
+  FILE: CV_01_James_Smith.pdf
+  ROLE: Software Engineer
+  EXPERIENCE: 13 years
+  LOCATION: Paris, France
+  TOP SKILLS: Python, Flask, ML, Angular, Java
+  LANGUAGES: Dutch (Fluent), English (Native)
+  ```
+- **In-Memory Vector Store** → embeds chunks with Google `gemini-embedding-001`
+
+### Workflow 03-1: Enhanced Chat (RAG + Metadata)
+Two-source chat: structured metadata index + semantic vector search.
+
+- **Chat Trigger** → n8n's built-in chat UI
+- **Load All Metadata** → reads all 30 `_metadata.json` files from disk
+- **Format Candidate Index** → builds a structured database summary injected into the AI Agent's system prompt — the agent sees ALL candidates instantly
+- **AI Agent** with:
+  - **Gemini Chat Model** → generates answers
+  - **CV Database Tool** → semantic vector store search for detailed info (achievements, project descriptions)
+  - **Window Buffer Memory** → remembers last 10 messages for follow-up conversations
+- **Dual data sources**: metadata index for quick lookups (name, skills, location) + vector store for deep text search
+
+### Workflow 04: Recruiter View Builder (Optional)
+Generates an Excel spreadsheet (`cv_index.xlsx`) with a structured overview of all candidates.
 
 ---
 
@@ -110,138 +191,89 @@ Try these sample queries:
 
 ```
 ai-cv-screener/
-├── app.py                  # Flask web server + API endpoints
-├── generate_cvs.py         # CV generation pipeline (Faker + FPDF2)
-├── rag_pipeline.py         # RAG: extract, chunk, embed, retrieve, generate
-├── config.py               # Configuration and environment variables
-├── requirements.txt        # Python dependencies
-├── .env.example            # API key template
-├── templates/
-│   └── chat.html           # Beautiful dark-themed chat UI
-├── cvs/                    # Generated PDF CVs (30 files)
-├── vectorstore/            # ChromaDB persistent storage
-├── n8n_workflows/          # n8n workflow JSONs (importable)
-│   ├── 01_cv_generation.json
-│   ├── 02_rag_indexing.json
-│   └── 03_chat_rag.json
-└── README.md
+├── docker-compose.yml                # n8n + Gotenberg containers
+├── README.md                         # This file
+├── setup_n8n.md                      # Detailed n8n setup guide
+├── .gitignore
+├── n8n_workflows/
+│   ├── 01 - CV Generation Pipeline.json              # WF 01: Generate 30 CV PDFs
+│   ├── 02-1 - AI Metadata Extraction.json             # WF 02-1: AI metadata extraction
+│   ├── 02 - RAG Ingestion Pipeline.json               # WF 02: Index PDFs → vector store
+│   ├── 03 - AI CV Screener Chat.json                  # WF 03: Basic chat (vector only)
+│   ├── 03-1 - AI CV Screener Chat Enhanced.json       # WF 03-1: Enhanced chat (metadata + vector)
+│   └── OPTIONAL - 04 - Recruiter View Builder.json    # WF 04: Excel index (optional)
+└── cvs/                              # Generated output
+    ├── CV_01_James_Smith.pdf         # 30 PDF CVs
+    ├── CV_01_James_Smith_metadata.json  # 30 AI-extracted metadata JSONs
+    ├── ...
+    └── cv_index.xlsx                 # Structured Excel index (from WF 04)
 ```
 
 ---
 
 ## Technical Decisions
 
-### CV Generation (`generate_cvs.py`)
-- **Faker** for realistic structured data (names, emails, phones, addresses)
-- **FPDF2** for professional PDF generation with custom styling
-- **Pillow** for avatar generation with initials
-- Rich data pools: 50+ tech skills, 30+ companies, 20+ universities, 15+ job titles
-- Each CV has: summary, 2-4 work experiences with bullets, education, skills, languages, certifications
+### Why n8n + Docker Compose?
+- **Visual workflow builder** — see the entire RAG pipeline as a flow diagram
+- **Built-in Chat Trigger** — no frontend to build
+- **Native AI nodes** — Agent, Vector Store, Embeddings, LLM Chain are first-class
+- **Portable** — `docker-compose up` and everything runs
+- **Gotenberg** — reliable HTML-to-PDF conversion
+- **Easy to extend** — add Slack/Teams integration, email alerts, scheduled re-indexing
 
-### RAG Pipeline (`rag_pipeline.py`)
-- **PyMuPDF** for fast PDF text extraction
-- **Overlapping chunking** (800 chars, 150 overlap) for better context retrieval
-- **ChromaDB** as the vector store (persistent, no server needed)
-- **Google Gemini embeddings** (`text-embedding-004`) for semantic search
-- **Cosine similarity** for relevance scoring
-- **Source attribution**: every answer cites which CVs were used
-- Supports both **Google Gemini** and **OpenRouter** LLMs
+### RAG Architecture
+- **Dual retrieval**: structured metadata index (exact lookups) + vector store (semantic search)
+- **AI-powered metadata extraction**: Gemini parses each CV into structured JSON — no fragile regex
+- **Context-rich chunks**: every chunk carries candidate identity headers for reliable attribution
+- **Chunking**: 1200 chars with 300 overlap for good context preservation
+- **Embeddings**: Google `gemini-embedding-001`
+- **Agent pattern**: AI Agent decides when to use the vector store for deeper info
+- **Memory**: Window buffer (10 messages) for natural follow-up conversations
 
-### Chat Interface (`app.py` + `chat.html`)
-- **Flask** backend with REST API
-- Dark-themed, responsive UI with real-time typing indicators
-- Suggestion chips for common queries
-- Source tags with relevance percentages
-- Markdown rendering in responses
-
-### n8n Workflows
-Three importable workflow JSONs provided:
-1. **CV Generation** - Generate CV data → LLM text → PDF
-2. **RAG Indexing** - Read PDFs → Extract text → Chunk → Embed → Store
-3. **Chat RAG** - Webhook → Embed query → Retrieve → Build prompt → LLM → Respond
+### CV Generation
+- **30 diverse candidates** with realistic backgrounds
+- **Curated data pools**: 50+ tech skills, 30+ companies, 20+ universities, 15+ job titles
+- **International diversity**: candidates from Paris, Berlin, London, Mumbai, Toronto, etc.
+- **AI-generated headshots**: gender and ethnicity matched to candidate name
+- **Multi-page support**: CVs expand as needed, no artificial one-page limit
 
 ---
 
-## What We Can Do Better (Improvements & Ideas)
+## Possible Improvements
 
-### Immediate Improvements
-1. **Hybrid Search**: Combine vector similarity with BM25 keyword search for better retrieval accuracy
-2. **Reranking**: Add a cross-encoder reranker (e.g., `ms-marco-MiniLM`) after initial retrieval to improve precision
-3. **Structured Extraction**: Parse CVs into structured JSON (name, skills[], experience[]) using an LLM, enabling SQL-like queries
-4. **Caching Layer**: Cache frequent queries and embeddings to reduce API calls and latency
+### Retrieval & Search
+1. **Hybrid Search**: Combine vector similarity with BM25 keyword search
+2. **Reranking**: Add cross-encoder reranker after initial retrieval
+3. **Persistent Vector Store**: Use Supabase (pgvector), Pinecone, or Qdrant instead of in-memory
+4. **Graph RAG**: Knowledge graph of candidates, skills, and companies for relational queries
 
-### Advanced Features
-5. **Multi-Modal CV Processing**: Use vision models (Gemini Pro Vision) to extract info from CV images, charts, and non-standard layouts
-6. **Candidate Ranking**: Score and rank candidates against a job description using cosine similarity + LLM evaluation
-7. **Bias Detection**: Flag potentially biased language in CVs or screening queries
-8. **Conversation Memory**: Maintain chat history for follow-up questions ("Tell me more about candidate #3")
-9. **Export Reports**: Generate PDF/Excel reports of screening results
-10. **Batch Screening**: Upload a job description and automatically rank all 30 CVs
+### Intelligence
+5. **Candidate Ranking**: Score candidates against a job description automatically
+6. **Bias Detection**: Flag potentially biased language in screening queries
+7. **Multi-language CVs**: Support CVs in Spanish, German, French, etc.
+8. **Fine-tuned Embeddings**: Domain-specific embedding model for HR/recruitment
 
-### Architecture Improvements
-11. **Streaming Responses**: Use Server-Sent Events (SSE) for real-time LLM streaming instead of waiting for full response
-12. **Async Processing**: Use async/await with `aiohttp` for parallel PDF processing and embedding generation
-13. **Graph RAG**: Build a knowledge graph of candidates, skills, companies, and universities for relational queries
-14. **Fine-tuned Embeddings**: Train domain-specific embedding model on HR/recruitment data for better similarity
-15. **Evaluation Framework**: Build automated RAG evaluation (retrieval recall, answer faithfulness) using RAGAS or similar
-
-### Production Readiness
-16. **Authentication**: Add user auth (OAuth2, API keys) for multi-tenant access
-17. **Rate Limiting**: Protect LLM API endpoints from abuse
-18. **Observability**: Add logging, tracing (OpenTelemetry), and monitoring dashboards
-19. **Containerization**: Docker Compose setup with ChromaDB, Flask, and n8n in separate containers
-20. **CI/CD**: GitHub Actions for testing, linting, and deployment
-
-### n8n-Specific Enhancements
-21. **Webhook Chat UI**: Use n8n's built-in chat trigger node for a native chat experience
-22. **Supabase/Postgres Vector Store**: Replace in-memory store with persistent vector DB via n8n nodes
-23. **Error Handling Flows**: Add error handling nodes with retry logic and fallback models
-24. **Scheduled Re-indexing**: Cron-triggered workflow to re-index when new CVs are added
-25. **Slack/Teams Integration**: Connect the chat to Slack or Teams for recruiter-friendly access
-
----
-
-## Demo Questions
-
-| Question | What It Tests |
-|----------|--------------|
-| "Who has experience with Python?" | Skill-based filtering |
-| "Which candidate graduated from UPC?" | Education-based search |
-| "Summarize the profile of Jane Doe" | Individual candidate lookup |
-| "Find candidates with ML and Docker skills" | Multi-criteria search |
-| "Who speaks Spanish and has cloud experience?" | Language + skill combo |
-| "Compare the top 3 Data Science candidates" | Comparative analysis |
-| "Who has AWS certifications?" | Certification search |
-| "List candidates with 10+ years experience" | Experience-based filtering |
+### Production
+9. **Authentication**: OAuth2 or API key auth for multi-tenant access
+10. **Slack/Teams Bot**: Connect chat to Slack or Teams for recruiter-friendly access
+11. **Webhook API**: Expose as REST API for integration with ATS (Applicant Tracking Systems)
+12. **Scheduled Re-indexing**: Cron workflow to re-index when new CVs are added
+13. **Observability**: Logging, tracing, and monitoring dashboards
+14. **Streaming Responses**: Stream LLM output for better UX
 
 ---
 
 ## LLM Provider Options
 
-| Provider | Model | Cost | Setup |
-|----------|-------|------|-------|
-| Google AI Studio | `gemini-2.0-flash` | Free (limited) | [Get API Key](https://aistudio.google.com/apikey) |
-| OpenRouter | Various free models | Free | [Get API Key](https://openrouter.ai/settings/keys) |
-| OpenRouter | `gpt-4o-mini` | ~$0.15/1M tokens | Same key |
-
----
-
-## Technical Highlights
-
-### 1. Overlapping Chunk Strategy
-The chunking algorithm uses 150-character overlap between 800-character chunks. This ensures that information spanning chunk boundaries (like a skill mentioned near a job title) isn't lost during retrieval.
-
-### 2. Source Attribution
-Every answer includes the source CVs with relevance scores, making the system transparent and auditable - critical for HR/recruitment use cases.
-
-### 3. Dual Provider Support
-The system seamlessly switches between Google Gemini and OpenRouter with zero code changes - just update `.env`. This provides resilience and cost flexibility.
-
-### 4. Professional CV Generation
-The CV generator creates genuinely realistic documents with proper formatting, diverse backgrounds, and consistent data. The skill/company/university pools are curated for the tech industry.
+| Provider | Model | Cost | Best For |
+|----------|-------|------|----------|
+| Google AI Studio | `gemini-2.0-flash` | Free (limited) | Development & demo |
+| Google AI Studio | `gemini-2.5-pro` | Pay-per-use | Production accuracy |
+| OpenRouter | Various free models | Free | Testing alternatives |
+| OpenRouter | `gpt-4o-mini` | ~$0.15/1M tokens | Production alternative |
 
 ---
 
 ## License
 
-MIT - Built as a technical demonstration.
+MIT — Built as a technical demonstration for AI Automation Engineer assessment.

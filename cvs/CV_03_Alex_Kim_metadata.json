@@ -1,0 +1,23 @@
+{
+  "candidateName": "Alex Kim",
+  "role": "ML Engineer",
+  "experience": "13 years",
+  "location": "New York, USA",
+  "topSkills": [
+    "Python",
+    "TensorFlow",
+    "Machine Learning",
+    "Computer Vision",
+    "AWS"
+  ],
+  "languages": [
+    "English (Fluent)",
+    "German (Fluent)"
+  ],
+  "education": "MSc Software Engineering — TU Delft — 2011",
+  "certifications": [
+    "Certified Scrum Master"
+  ],
+  "cvId": "CV_03_Alex_Kim",
+  "fileName": "CV_03_Alex_Kim.pdf"
+}

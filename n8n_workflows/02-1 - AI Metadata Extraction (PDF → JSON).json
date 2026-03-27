@@ -1,0 +1,295 @@
+{
+  "name": "02-1 - AI Metadata Extraction (PDF → JSON)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "788885f6-13f4-4d4c-88c8-f4221b3d22c6",
+      "name": "Start Extraction",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/cvs/*.pdf",
+        "options": {}
+      },
+      "id": "249d94b4-3ec9-4d7f-893a-50f4ca2182af",
+      "name": "Read All PDFs",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "98772ab3-f758-4f1e-a2aa-b7b59805c21c",
+      "name": "Loop Over PDFs",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1072,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "fba35ad9-d3ee-4802-92e1-32211ad9b625",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst text = item.json.data || item.json.text || '';\nconst fileName = $('Loop Over PDFs').first().json.fileName;\nconst cvId = fileName.replace(/\\.pdf$/i, '');\n\nif (text.startsWith('%PDF') || text.length < 50) {\n  throw new Error('Text extraction failed for ' + fileName);\n}\n\nconst cleanedText = text\n  .replace(/\\r\\n/g, '\\n')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .replace(/\\s{2,}/g, ' ')\n  .replace(/-- \\d+ of \\d+ --/g, '')\n  .trim();\n\nreturn [{\n  json: {\n    cleanedText,\n    fileName,\n    cvId\n  }\n}];"
+      },
+      "id": "f88d3812-5c79-4ec7-8f46-c1fd37911168",
+      "name": "Clean Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a precise CV parser. Extract structured metadata from the following CV text.\n\nReturn ONLY a valid JSON object with these exact fields — no markdown fences, no explanation, no extra text:\n\n{\n  \"candidateName\": \"Full name of the candidate\",\n  \"role\": \"Current or most recent job title\",\n  \"experience\": \"Total years of experience (e.g. '13 years')\",\n  \"location\": \"City, Country\",\n  \"topSkills\": [\"skill1\", \"skill2\", \"skill3\", \"skill4\", \"skill5\"],\n  \"languages\": [\"Language1 (Level)\", \"Language2 (Level)\"],\n  \"education\": \"Highest degree — Institution — Year\",\n  \"certifications\": [\"cert1\", \"cert2\"]\n}\n\nRULES:\n- candidateName: The person's full real name. Do NOT use skills, section headings, or email addresses.\n- role: Their primary professional title, not a section heading.\n- experience: Total years. If stated as '13 yrs experience', return '13 years'.\n- location: City and country. If not found, use empty string.\n- topSkills: Up to 5 most prominent technical skills mentioned.\n- languages: Spoken languages with proficiency levels if available.\n- education: Highest degree, institution, graduation year.\n- certifications: Professional certifications listed.\n- For any field you cannot determine, use \"\" for strings or [] for arrays.\n\nCV TEXT:\n{{ $json.cleanedText }}"
+      },
+      "id": "594ddbb1-67c8-4705-9710-296f6cdf35f4",
+      "name": "AI Extract Metadata",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        2032,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "b402d5fa-c658-4d31-b8d7-c3e078308ad4",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5NMAi0Ttx2yEZFr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst fileName = $('Loop Over PDFs').first().json.fileName;\nconst cvId = fileName.replace(/\\.pdf$/i, '');\nconst aiResponse = item.json.response || item.json.text || '';\n\nlet parsed;\ntry {\n  let jsonStr = aiResponse.trim();\n  const fenceMatch = jsonStr.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  if (fenceMatch) jsonStr = fenceMatch[1].trim();\n  parsed = JSON.parse(jsonStr);\n} catch (e) {\n  parsed = {\n    candidateName: cvId.replace(/^CV_\\d+_/, '').replace(/_/g, ' '),\n    role: '',\n    experience: '',\n    location: '',\n    topSkills: [],\n    languages: [],\n    education: '',\n    certifications: []\n  };\n}\n\nparsed.cvId = cvId;\nparsed.fileName = fileName;\n\nif (!parsed.candidateName || parsed.candidateName.trim() === '') {\n  parsed.candidateName = cvId.replace(/^CV_\\d+_/, '').replace(/_/g, ' ');\n}\n\nreturn [{ json: parsed }];"
+      },
+      "id": "5161748e-1101-437b-8a99-7973adb0d8c3",
+      "name": "Parse AI Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/cvs/{{ $json.cvId }}_metadata.json",
+        "options": {}
+      },
+      "id": "e57a1e8a-21b3-496c-8cbc-af1989b9e831",
+      "name": "Save Metadata JSON",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst meta = item.json;\n\nconst jsonContent = JSON.stringify(meta, null, 2);\nconst buffer = Buffer.from(jsonContent, 'utf-8');\n\nreturn [{\n  json: meta,\n  binary: {\n    data: {\n      data: buffer.toString('base64'),\n      mimeType: 'application/json',\n      fileName: meta.cvId + '_metadata.json'\n    }\n  }\n}];"
+      },
+      "id": "a587e277-110d-401b-ab88-34a7d39bb22d",
+      "name": "Prepare JSON Binary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst meta = item.json;\nreturn [{\n  json: {\n    message: 'Extracted: ' + meta.candidateName + ' (' + meta.cvId + ')',\n    role: meta.role,\n    experience: meta.experience,\n    location: meta.location,\n    skills: (meta.topSkills || []).join(', ')\n  }\n}];"
+      },
+      "id": "d2d9de33-72ee-4dfe-82d7-def59e041528",
+      "name": "Log Progress",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2992,
+        -96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start Extraction": {
+      "main": [
+        [
+          {
+            "node": "Read All PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read All PDFs": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over PDFs": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Clean Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Text": {
+      "main": [
+        [
+          {
+            "node": "AI Extract Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Extract Metadata": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Extract Metadata",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Prepare JSON Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare JSON Binary": {
+      "main": [
+        [
+          {
+            "node": "Save Metadata JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Metadata JSON": {
+      "main": [
+        [
+          {
+            "node": "Log Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Progress": {
+      "main": [
+        [
+          {
+            "node": "Loop Over PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "52899227-aba7-475f-ab40-c6fc110347ed",
+  "meta": {
+    "instanceId": "2ad45990ff55894a4404e0277048cc1feb8eccf957b8d7e226783adb445baadd"
+  },
+  "id": "eUwXoZvspZoIHFyI",
+  "tags": []
+}

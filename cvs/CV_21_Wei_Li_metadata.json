@@ -1,0 +1,23 @@
+{
+  "candidateName": "Wei Li",
+  "role": "Backend Developer",
+  "experience": "7 years",
+  "location": "Zurich, Switzerland",
+  "topSkills": [
+    "PyTorch",
+    "TensorFlow",
+    "LangChain",
+    "Machine Learning",
+    "Deep Learning"
+  ],
+  "languages": [
+    "English (Native/Fluent)"
+  ],
+  "education": "PhD in Artificial Intelligence — University of Barcelona (UB) — 2017",
+  "certifications": [
+    "AWS Certified Solutions Architect",
+    "Google Cloud Professional Data Engineer"
+  ],
+  "cvId": "CV_21_Wei_Li",
+  "fileName": "CV_21_Wei_Li.pdf"
+}

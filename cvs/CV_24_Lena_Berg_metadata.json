@@ -1,0 +1,22 @@
+{
+  "candidateName": "Lena Berg",
+  "role": "Data Engineer",
+  "experience": "14 years",
+  "location": "Paris, France",
+  "topSkills": [
+    "Apache Kafka",
+    "Node.js",
+    "Vector Databases",
+    "AWS",
+    "Power BI"
+  ],
+  "languages": [
+    "Dutch (Fluent)",
+    "Chinese (Mandarin) (Intermediate)",
+    "French (Fluent)"
+  ],
+  "education": "Ph.D. in Artificial Intelligence — University of Amsterdam — 2021",
+  "certifications": [],
+  "cvId": "CV_24_Lena_Berg",
+  "fileName": "CV_24_Lena_Berg.pdf"
+}
