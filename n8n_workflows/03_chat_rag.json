@@ -1,0 +1,145 @@
+{
+  "name": "CV Screener Chat (RAG)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cv-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-1",
+      "name": "Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "cv-chat-webhook",
+      "notes": "Receives chat messages from the frontend. POST body: { \"question\": \"...\" }"
+    },
+    {
+      "parameters": {
+        "jsCode": "const question = $input.first().json.body.question || $input.first().json.body.message;\nif (!question) {\n  throw new Error('No question provided');\n}\nreturn [{ json: { question } }];"
+      },
+      "id": "parse-1",
+      "name": "Parse Question",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-004",
+        "text": "={{ $json.question }}"
+      },
+      "id": "embed-query-1",
+      "name": "Embed Question",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [640, 300],
+      "notes": "Embed the user's question for vector similarity search."
+    },
+    {
+      "parameters": {
+        "mode": "retrieve",
+        "topK": 8,
+        "options": {}
+      },
+      "id": "retrieve-1",
+      "name": "Retrieve from Vector DB",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1,
+      "position": [860, 300],
+      "notes": "Retrieve the most relevant CV chunks based on semantic similarity."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the RAG prompt with retrieved context\nconst items = $input.all();\nconst question = items[0].json.question;\nconst contexts = items.map(item => item.json.pageContent || item.json.text || '').filter(Boolean);\nconst sources = items.map(item => item.json.metadata?.source || 'unknown').filter((v, i, a) => a.indexOf(v) === i);\n\nconst contextText = contexts.join('\\n\\n---\\n\\n');\nconst sourceList = sources.join(', ');\n\nconst prompt = `You are an AI-powered CV screening assistant. Answer the user's question based ONLY on the CV data provided below. Be specific, mention candidate names, and cite which CVs support your answer.\n\nIf the information is not in the provided CVs, say so clearly.\n\nRETRIEVED CV DATA:\n${contextText}\n\nSOURCE CVs: ${sourceList}\n\nUSER QUESTION: ${question}\n\nProvide a clear, structured answer with bullet points for multiple candidates.`;\n\nreturn [{ json: { prompt, question, sources } }];"
+      },
+      "id": "build-prompt-1",
+      "name": "Build RAG Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1080, 300]
+    },
+    {
+      "parameters": {
+        "model": "gemini-2.0-flash",
+        "prompt": "={{ $json.prompt }}",
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0.3
+        }
+      },
+      "id": "llm-answer-1",
+      "name": "LLM Generate Answer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [1300, 300],
+      "notes": "Generate the answer using Google Gemini. Can be swapped for any LLM."
+    },
+    {
+      "parameters": {
+        "jsCode": "const answer = $input.first().json.text || $input.first().json.output;\nconst sources = $input.first().json.sources || [];\n\nreturn [{\n  json: {\n    answer,\n    sources,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "format-response-1",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "id": "respond-1",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1740, 300]
+    }
+  ],
+  "connections": {
+    "Chat Webhook": {
+      "main": [
+        [{ "node": "Parse Question", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parse Question": {
+      "main": [
+        [{ "node": "Embed Question", "type": "main", "index": 0 }]
+      ]
+    },
+    "Embed Question": {
+      "main": [
+        [{ "node": "Retrieve from Vector DB", "type": "main", "index": 0 }]
+      ]
+    },
+    "Retrieve from Vector DB": {
+      "main": [
+        [{ "node": "Build RAG Prompt", "type": "main", "index": 0 }]
+      ]
+    },
+    "Build RAG Prompt": {
+      "main": [
+        [{ "node": "LLM Generate Answer", "type": "main", "index": 0 }]
+      ]
+    },
+    "LLM Generate Answer": {
+      "main": [
+        [{ "node": "Format Response", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [{ "node": "Send Response", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ai-cv-screener"
+  },
+  "tags": [{ "name": "RAG Chat" }]
+}
