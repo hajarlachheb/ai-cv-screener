@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI CV Screener — Complete Workflow Overview</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #ffffff;
+    color: #1e293b;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .diagram {
+    width: 100%;
+    max-width: 1050px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 24px 16px;
+    box-shadow: none;
+    border: none;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+
+  .phase-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: stretch;
+  }
+
+  .workflow-card {
+    flex: 1;
+    border-radius: 10px;
+    padding: 14px 12px 10px;
+    position: relative;
+    border: 2px solid;
+  }
+  .workflow-card .wf-badge {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .workflow-card h3 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    margin-top: 2px;
+  }
+
+  .node-chain {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .node {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 9px;
+    font-weight: 500;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .node.highlight {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  .node.ai {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+    font-weight: 600;
+  }
+  .node.store {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #065f46;
+    font-weight: 600;
+  }
+  .arrow-r {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .wf-desc {
+    font-size: 9.5px;
+    color: #64748b;
+    line-height: 1.4;
+    margin-top: 3px;
+  }
+
+  /* WF colors */
+  .wf-01 { border-color: #1e3a8a; background: #eff6ff; }
+  .wf-01 .wf-badge { background: #1e3a8a; }
+  .wf-01 h3 { color: #1e3a8a; }
+
+  .wf-02 { border-color: #3b82f6; background: #eff6ff; }
+  .wf-02 .wf-badge { background: #3b82f6; }
+  .wf-02 h3 { color: #1d4ed8; }
+
+  .wf-021 { border-color: #f59e0b; background: #fffbeb; }
+  .wf-021 .wf-badge { background: #f59e0b; }
+  .wf-021 h3 { color: #92400e; }
+
+  .wf-03 { border-color: #ef4444; background: #fef2f2; }
+  .wf-03 .wf-badge { background: #ef4444; }
+  .wf-03 h3 { color: #991b1b; }
+
+  .wf-031 { border-color: #10b981; background: #ecfdf5; }
+  .wf-031 .wf-badge { background: #10b981; }
+  .wf-031 h3 { color: #065f46; }
+
+  .wf-04 { border-color: #6b7280; background: #f9fafb; }
+  .wf-04 .wf-badge { background: #6b7280; }
+  .wf-04 h3 { color: #374151; }
+
+  /* Data flow arrows between rows */
+  .flow-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 6px 0;
+    position: relative;
+  }
+  .flow-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .flow-label .icon {
+    font-size: 16px;
+  }
+  .flow-line {
+    flex: 1;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #94a3b8 0, #94a3b8 6px, transparent 6px, transparent 10px);
+  }
+
+  /* Phase labels */
+  .phase-label {
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 4px;
+    border-radius: 6px;
+    text-align: center;
+    min-width: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phase-generate { background: #1e3a8a; color: #fff; }
+  .phase-extract { background: #f59e0b; color: #fff; }
+  .phase-index { background: #3b82f6; color: #fff; }
+  .phase-query { background: #10b981; color: #fff; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: #64748b;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid;
+  }
+
+  .story-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .story-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .story-step .step-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .story-step .step-text {
+    font-size: 10px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .story-step .step-detail {
+    font-size: 9px;
+    color: #94a3b8;
+    margin-top: 1px;
+  }
+  .story-step::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 2px;
+    font-size: 15px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .story-step:last-child::after { content: ''; }
+</style>
+</head>
+<body>
+<div class="diagram">
+  <h1>AI-Powered CV Screener — Complete Workflow</h1>
+  <p class="subtitle">n8n + Google Gemini + Docker &nbsp;|&nbsp; Modular, model-agnostic, hybrid RAG pipeline</p>
+
+  <!-- ROW 1: WF 01 -->
+  <div class="phase-row">
+    <div class="phase-label phase-generate">Generate</div>
+    <div class="workflow-card wf-01" style="flex:3">
+      <span class="wf-badge">WF 01</span>
+      <h3>CV Generation Pipeline</h3>
+      <div class="node-chain">
+        <div class="node">Manual Trigger</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Generate 30 Records</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Loop (Batch)</div>
+        <span class="arrow-r">→</span>
+        <div class="node ai">Gemini LLM Text</div>
+        <span class="arrow-r">→</span>
+        <div class="node ai">Gemini Headshot</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Format HTML</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Gotenberg HTML→PDF</div>
+        <span class="arrow-r">→</span>
+        <div class="node store">Save to /data/cvs/</div>
+      </div>
+      <div class="wf-desc">Generates 30 diverse CVs with AI text, headshots, two-column HTML layout → PDF. Output: <b>CV_XX_Name.pdf</b></div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR: PDFs -->
+  <div class="flow-connector">
+    <div class="flow-line"></div>
+    <div class="flow-label"><span class="icon">📄</span> 30 PDF files → /data/cvs/</div>
+    <div class="flow-line"></div>
+  </div>
+
+  <!-- ROW 2: WF 02 + WF 03 (original, with problems) -->
+  <div class="phase-row">
+    <div class="phase-label phase-index" style="background:#94a3b8">V1</div>
+    <div class="workflow-card wf-02" style="flex:2">
+      <span class="wf-badge">WF 02</span>
+      <h3>RAG Indexing Pipeline</h3>
+      <div class="node-chain">
+        <div class="node">Read PDFs</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Loop</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Extract Text</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Clean Text</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Read AI Metadata</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Build Chunks</div>
+        <span class="arrow-r">→</span>
+        <div class="node store">Vector Store</div>
+      </div>
+      <div class="wf-desc">Chunks PDFs with metadata headers → embeddings via <b>Gemini</b> → in-memory vector store</div>
+    </div>
+    <div class="workflow-card wf-03" style="flex:1">
+      <span class="wf-badge">WF 03</span>
+      <h3>Chat (Original) ⚠️</h3>
+      <div class="node-chain">
+        <div class="node">Chat Trigger</div>
+        <span class="arrow-r">→</span>
+        <div class="node ai">AI Agent</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Vector Search</div>
+      </div>
+      <div class="wf-desc" style="color:#991b1b">Regex parsing failed — skills confused with names, missing attribution. <b>Replaced by WF 03-1.</b></div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR: Problem → Fix -->
+  <div class="flow-connector">
+    <div class="flow-line"></div>
+    <div class="flow-label" style="border-color:#f59e0b; color:#92400e;"><span class="icon">🔧</span> Parsing problem → AI-powered fix</div>
+    <div class="flow-line"></div>
+  </div>
+
+  <!-- ROW 3: WF 02-1 (the fix) -->
+  <div class="phase-row">
+    <div class="phase-label phase-extract">Extract</div>
+    <div class="workflow-card wf-021" style="flex:3">
+      <span class="wf-badge">WF 02-1</span>
+      <h3>AI Metadata Extraction (The Fix)</h3>
+      <div class="node-chain">
+        <div class="node">Manual Trigger</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Read 30 PDFs</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Loop</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Extract Text</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Clean Text</div>
+        <span class="arrow-r">→</span>
+        <div class="node ai">Gemini Parse CV</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Parse JSON</div>
+        <span class="arrow-r">→</span>
+        <div class="node store">Save _metadata.json</div>
+      </div>
+      <div class="wf-desc">LLM reads each CV → extracts structured JSON (name, role, skills, location, experience, education). Replaces fragile regex. Output: <b>CV_XX_Name_metadata.json</b></div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR: JSONs -->
+  <div class="flow-connector">
+    <div class="flow-line"></div>
+    <div class="flow-label" style="border-color:#10b981;"><span class="icon">📋</span> 30 JSON metadata + Vector Store → WF 03-1</div>
+    <div class="flow-line"></div>
+  </div>
+
+  <!-- ROW 4: WF 03-1 (enhanced) + WF 04 (optional) -->
+  <div class="phase-row">
+    <div class="phase-label phase-query">Query</div>
+    <div class="workflow-card wf-031" style="flex:2">
+      <span class="wf-badge">WF 03-1</span>
+      <h3>Enhanced Chat — Hybrid RAG</h3>
+      <div class="node-chain">
+        <div class="node">Chat Trigger</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Load All Metadata</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Format Index</div>
+        <span class="arrow-r">→</span>
+        <div class="node ai">AI Agent (Gemini)</div>
+      </div>
+      <div class="node-chain" style="margin-top:6px;">
+        <div class="node" style="background:#ecfdf5; border-color:#10b981; font-size:9px;">Tool: Vector Search</div>
+        <div class="node" style="background:#ecfdf5; border-color:#10b981; font-size:9px;">Tool: Memory (10 msgs)</div>
+        <div class="node" style="background:#fffbeb; border-color:#f59e0b; font-size:9px;">Context: 30 candidates in system prompt</div>
+      </div>
+      <div class="wf-desc"><b>Hybrid:</b> structured metadata (instant lookups) + vector store (deep search). Structured answers with source attribution.</div>
+    </div>
+    <div class="workflow-card wf-04" style="flex:1">
+      <span class="wf-badge">WF 04 (OPT)</span>
+      <h3>Recruiter View Builder</h3>
+      <div class="node-chain">
+        <div class="node">Read PDFs</div>
+        <span class="arrow-r">→</span>
+        <div class="node">Extract</div>
+        <span class="arrow-r">→</span>
+        <div class="node highlight">Parse Fields</div>
+        <span class="arrow-r">→</span>
+        <div class="node store">Save .xlsx</div>
+      </div>
+      <div class="wf-desc">Static Excel snapshot for hiring managers. Output: <b>cv_index.xlsx</b></div>
+    </div>
+  </div>
+
+  <!-- Execution order -->
+  <div class="story-row">
+    <div class="story-step">
+      <div class="step-num" style="background:#1e3a8a">1</div>
+      <div class="step-text">WF 01</div>
+      <div class="step-detail">Generate 30 CVs</div>
+    </div>
+    <div class="story-step">
+      <div class="step-num" style="background:#f59e0b">2</div>
+      <div class="step-text">WF 02-1</div>
+      <div class="step-detail">AI extract metadata</div>
+    </div>
+    <div class="story-step">
+      <div class="step-num" style="background:#3b82f6">3</div>
+      <div class="step-text">WF 02</div>
+      <div class="step-detail">Index into vectors</div>
+    </div>
+    <div class="story-step">
+      <div class="step-num" style="background:#10b981">4</div>
+      <div class="step-text">WF 03-1</div>
+      <div class="step-detail">Chat with recruiter</div>
+    </div>
+    <div class="story-step">
+      <div class="step-num" style="background:#6b7280">5</div>
+      <div class="step-text">WF 04</div>
+      <div class="step-detail">Excel export (opt.)</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#f1f5f9; border-color:#cbd5e1"></div> Standard node</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#dbeafe; border-color:#3b82f6"></div> Key logic node</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fef3c7; border-color:#f59e0b"></div> AI / LLM node</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d1fae5; border-color:#10b981"></div> Data store / output</div>
+    <div class="legend-item" style="margin-left:16px; font-weight:600; color:#1e3a8a">Stack: n8n · Gemini 2.0 Flash · Docker · Gotenberg</div>
+  </div>
+</div>
+</body>
+</html>
